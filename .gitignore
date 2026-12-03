@@ -1,0 +1,29 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Local inventory with real IPs/credentials (keep inventory.example.yaml tracked)
+scripts/inventory.yaml
+
+# Runtime script outputs & temporary packet captures
+scripts/output/
+*.pcapng.tmp
+*.tmp
+
+# Local private notes (never commit)
+.local/
+
+# Local eNSP Pro sandbox archives (keep locally, do not push raw zip with device hashes)
+*.zip

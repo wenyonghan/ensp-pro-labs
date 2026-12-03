@@ -1,0 +1,30 @@
+# 复制本文件为 scripts/inventory.yaml 后填入实际管理 IP 与环境变量名
+# 注意：scripts/inventory.yaml 已被 .gitignore 忽略，切勿提交真实密码到 Git 仓库
+
+defaults:
+  device_type: huawei
+  username: netops
+  password_env: ENSP_SSH_PASSWORD
+  port: 22
+
+baseline_commands:
+  - display ip routing-table
+  - display ospf peer brief
+  - display vrrp brief
+  - display stp brief
+  - display interface brief
+  - display arp brief
+
+devices:
+  - name: ACC-SW1
+    host: 192.168.194.201
+    role: access
+  - name: NEW-CORE1
+    host: 192.168.194.202
+    role: core
+  - name: NEW-CORE2
+    host: 192.168.194.203
+    role: core
+  - name: PEER-DC
+    host: 192.168.194.204
+    role: wan-peer

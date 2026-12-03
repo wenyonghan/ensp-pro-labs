@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 850" width="1340" height="850" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <defs>
+    <filter id="card-shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+
+    <!-- L3 Core Switch Icon (Huawei enterprise blue 3D block with 4-way arrows) -->
+    <g id="icon-l3-switch" filter="url(#card-shadow)">
+      <polygon points="-26,-10 -16,-20 26,-20 16,-10" fill="#3B82F6" stroke="#1E3A8A" stroke-width="1.3" stroke-linejoin="round"/>
+      <polygon points="16,-10 26,-20 26,8 16,18" fill="#1E40AF" stroke="#1E3A8A" stroke-width="1.3" stroke-linejoin="round"/>
+      <rect x="-26" y="-10" width="42" height="28" rx="2" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.3"/>
+      <circle cx="-5" cy="4" r="9.5" fill="none" stroke="#DBEAFE" stroke-width="1.3"/>
+      <path d="M-5,-7 L-5,15 M-16,4 L6,4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+      <polygon points="-5,-9 -8,-4 -2,-4" fill="#FFFFFF"/>
+      <polygon points="-5,17 -8,12 -2,12" fill="#FFFFFF"/>
+      <polygon points="-18,4 -13,1 -13,7" fill="#FFFFFF"/>
+      <polygon points="8,4 3,1 3,7" fill="#FFFFFF"/>
+      <rect x="6" y="10" width="18" height="11" rx="3" fill="#0F172A"/>
+      <text x="15" y="18.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="#FFFFFF">L3</text>
+    </g>
+
+    <!-- L2 Access Switch Icon (Steel blue flat chassis with opposing port arrows) -->
+    <g id="icon-l2-switch" filter="url(#card-shadow)">
+      <polygon points="-26,-7 -16,-16 26,-16 16,-7" fill="#38BDF8" stroke="#0C4A6E" stroke-width="1.3" stroke-linejoin="round"/>
+      <polygon points="16,-7 26,-16 26,6 16,15" fill="#0369A1" stroke="#0C4A6E" stroke-width="1.3" stroke-linejoin="round"/>
+      <rect x="-26" y="-7" width="42" height="22" rx="2" fill="#0284C7" stroke="#0C4A6E" stroke-width="1.3"/>
+      <path d="M-18,0 L6,0 M-18,8 L6,8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="9,0 3,-3.5 3,3.5" fill="#FFFFFF"/>
+      <polygon points="-21,8 -15,4.5 -15,11.5" fill="#FFFFFF"/>
+      <rect x="6" y="7" width="18" height="11" rx="3" fill="#0F172A"/>
+      <text x="15" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="#FFFFFF">L2</text>
+    </g>
+
+    <!-- Router Icon (Classic blue cylindrical puck with 4-way arrows) -->
+    <g id="icon-router" filter="url(#card-shadow)">
+      <path d="M-24,-4 L-24,10 A24,10 0 0,0 24,10 L24,-4 Z" fill="#1E40AF" stroke="#1E3A8A" stroke-width="1.3"/>
+      <ellipse cx="0" cy="-4" rx="24" ry="10.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.3"/>
+      <path d="M-12,-8 L12,0 M-12,0 L12,-8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="14,1 8,2 11,-2.5" fill="#FFFFFF"/>
+      <polygon points="-14,-9 -8,-10 -11,-5.5" fill="#FFFFFF"/>
+      <polygon points="14,-9 8,-10 11,-5.5" fill="#FFFFFF"/>
+      <polygon points="-14,1 -8,2 -11,-2.5" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Firewall Icon (Brick wall red/orange with shield badge) -->
+    <g id="icon-firewall" filter="url(#card-shadow)">
+      <rect x="-25" y="-17" width="50" height="34" rx="4" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.4"/>
+      <line x1="-25" y1="-6" x2="25" y2="-6" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="-25" y1="5" x2="25" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="-8" y1="-17" x2="-8" y2="-6" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="9" y1="-17" x2="9" y2="-6" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="-16" y1="-6" x2="-16" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="0" y1="-6" x2="0" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="16" y1="-6" x2="16" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="-8" y1="5" x2="-8" y2="17" stroke="#FCA5A5" stroke-width="1.2"/>
+      <line x1="9" y1="5" x2="9" y2="17" stroke="#FCA5A5" stroke-width="1.2"/>
+      <path d="M0,-12 L10,-8 L10,1 C10,7 5,11 0,13 C-5,11 -10,7 -10,1 L-10,-8 Z" fill="#F59E0B" stroke="#7F1D1D" stroke-width="1.2"/>
+      <text x="0" y="3.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7F1D1D">FW</text>
+    </g>
+
+    <!-- Server Icon (Dark slate tower) -->
+    <g id="icon-server" filter="url(#card-shadow)">
+      <rect x="-16" y="-21" width="32" height="42" rx="3" fill="#334155" stroke="#0F172A" stroke-width="1.3"/>
+      <rect x="-11" y="-16" width="22" height="6" rx="1.5" fill="#1E293B" stroke="#64748B" stroke-width="0.8"/>
+      <rect x="-11" y="-7" width="22" height="6" rx="1.5" fill="#1E293B" stroke="#64748B" stroke-width="0.8"/>
+      <rect x="-11" y="2" width="22" height="6" rx="1.5" fill="#1E293B" stroke="#64748B" stroke-width="0.8"/>
+      <circle cx="-7" cy="14" r="2" fill="#10B981"/>
+      <circle cx="-1" cy="14" r="2" fill="#38BDF8"/>
+    </g>
+
+    <!-- PC Endpoint Icon -->
+    <g id="icon-pc" filter="url(#card-shadow)">
+      <rect x="-22" y="-18" width="44" height="28" rx="3" fill="#334155" stroke="#0F172A" stroke-width="1.3"/>
+      <rect x="-18" y="-14" width="36" height="20" rx="1.5" fill="#E0F2FE"/>
+      <path d="M-12,-4 L-4,-8 L4,-2 L12,-9" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="-4" y="10" width="8" height="6" fill="#475569"/>
+      <rect x="-14" y="16" width="28" height="4" rx="1.5" fill="#334155"/>
+    </g>
+
+    <!-- Cloud Bridge Icon -->
+    <g id="icon-cloud" filter="url(#card-shadow)">
+      <path d="M-18,12 L18,12 A11,11 0 0,0 20,-9 A14,14 0 0,0 -6,-15 A12,12 0 0,0 -19,-4 A9,9 0 0,0 -18,12 Z"
+            fill="#F3E8FF" stroke="#6D28D9" stroke-width="1.6"/>
+      <text x="0" y="3" text-anchor="middle" font-size="9" font-weight="700" fill="#5B21B6">CLOUD</text>
+    </g>
+
+    <!-- Small Emerald Padlock Icon for IPsec -->
+    <g id="icon-lock">
+      <rect x="-6" y="-2" width="12" height="9" rx="2" fill="#059669"/>
+      <path d="M-3.5,-2 L-3.5,-5 A3.5,3.5 0 0,1 3.5,-5 L3.5,-2" fill="none" stroke="#059669" stroke-width="1.8"/>
+      <circle cx="0" cy="2.5" r="1.2" fill="#FFFFFF"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="1338" height="848" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M1,15 A14,14 0 0,1 15,1 L1325,1 A14,14 0 0,1 1339,15 L1339,62 L1,62 Z" fill="#F8FAFC"/>
+  <line x1="1" y1="62" x2="1339" y2="62" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="26" y="30" font-size="17" font-weight="800" fill="#0F172A">Lab 02 · 企业多分支广域互联与双 ISP 出口选路拓扑</text>
+  <text x="26" y="49" font-size="11.5" fill="#475569">eNSP Pro | OSPF ↔ BGP 双点双向防环 · BGP 策略选路 (LP / AS-Path / MED) · GRE over IPsec VPN</text>
+  <rect x="280" y="76" width="780" height="290" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="292" y="94" font-size="11.5" font-weight="700" fill="#1E40AF">Enterprise HQ (AS 65001 · OSPF Area 0)</text>
+  <rect x="280" y="392" width="360" height="152" rx="10" fill="#F0F9FF" stroke="#0369A1" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="292" y="410" font-size="11.5" font-weight="700" fill="#075985">ISP-A Backbone (AS 65100 · 主运营商)</text>
+  <rect x="700" y="392" width="360" height="152" rx="10" fill="#F0F9FF" stroke="#0369A1" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="712" y="410" font-size="11.5" font-weight="700" fill="#075985">ISP-B Backbone (AS 65200 · 备运营商)</text>
+  <rect x="280" y="586" width="360" height="184" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="292" y="604" font-size="11.5" font-weight="700" fill="#334155">Branch 1 (OSPF Area 1)</text>
+  <rect x="700" y="586" width="360" height="184" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="712" y="604" font-size="11.5" font-weight="700" fill="#334155">Branch 2 (OSPF Area 2)</text>
+  <polyline points="410,134 930,134" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="670,134 670,212 420,212 420,290" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="670,212 920,212 920,290" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="420,290 920,290" fill="none" stroke="#1D4ED8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="420,290 420,668" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="920,290 920,668" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="420,464 920,464" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="420,668 575,668" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="920,668 765,668" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="394,290 145,290 145,668 394,668" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 4"/>
+  <polyline points="946,290 1195,290 1195,668 946,668" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 4"/>
+  <use href="#icon-pc" x="410" y="134"/>
+  <rect x="343.2" y="159.0" width="133.5" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="410" y="171" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">HQ-PC (pc-client)</text>
+  <text x="410" y="186" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">10.1.10.10/24</text>
+  <use href="#icon-l3-switch" x="670" y="134"/>
+  <rect x="596.8" y="159.0" width="146.5" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="670" y="171" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">HQ-CORE (ensp-lsw)</text>
+  <text x="670" y="186" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">RID 10.1.254.1</text>
+  <use href="#icon-server" x="930" y="134"/>
+  <rect x="856.5" y="159.0" width="147.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="930" y="171" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">HQ-SRV (pc-server)</text>
+  <text x="930" y="186" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">10.1.20.10/24</text>
+  <use href="#icon-router" x="420" y="290"/>
+  <rect x="336.3" y="315.0" width="167.4" height="47.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="420" y="327" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">HQ-GW1 (ensp-ar)</text>
+  <text x="420" y="342" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">AS 65001 · RID 10.1.254.11</text>
+  <text x="420" y="356" text-anchor="middle" font-size="10.0" fill="#1E40AF" font-weight="600">主出口 LocPrf 200 · Tag 防环</text>
+  <use href="#icon-router" x="920" y="290"/>
+  <rect x="820.4" y="315.0" width="199.2" height="47.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="920" y="327" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">HQ-GW2 (ensp-ar)</text>
+  <text x="920" y="342" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">AS 65001 · RID 10.1.254.12</text>
+  <text x="920" y="356" text-anchor="middle" font-size="10.0" fill="#1E40AF" font-weight="600">备出口 AS-Path Prepend · Tag 防环</text>
+  <use href="#icon-router" x="420" y="464"/>
+  <rect x="326.2" y="489.0" width="187.5" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="420" y="501" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">ISP-A (ensp-ar / ensp-ne)</text>
+  <text x="420" y="516" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">AS 65100 · 200.1.254.1/32</text>
+  <use href="#icon-router" x="920" y="464"/>
+  <rect x="826.2" y="489.0" width="187.5" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="920" y="501" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">ISP-B (ensp-ar / ensp-ne)</text>
+  <text x="920" y="516" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">AS 65200 · 200.2.254.2/32</text>
+  <use href="#icon-router" x="420" y="668"/>
+  <rect x="344.8" y="693.0" width="150.4" height="47.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="420" y="705" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">BR1-GW (ensp-ar)</text>
+  <text x="420" y="720" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">RID 10.2.254.1</text>
+  <text x="420" y="734" text-anchor="middle" font-size="10.0" fill="#1E40AF" font-weight="600">Tunnel0/0/1 · 10.2.10.254</text>
+  <use href="#icon-pc" x="575" y="668"/>
+  <rect x="504.6" y="693.0" width="140.8" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="575" y="705" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">BR1-PC (pc-client)</text>
+  <text x="575" y="720" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">10.2.10.10/24</text>
+  <use href="#icon-router" x="920" y="668"/>
+  <rect x="844.8" y="693.0" width="150.4" height="47.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="920" y="705" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">BR2-GW (ensp-ar)</text>
+  <text x="920" y="720" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">RID 10.3.254.1</text>
+  <text x="920" y="734" text-anchor="middle" font-size="10.0" fill="#1E40AF" font-weight="600">Tunnel0/0/2 · 10.3.10.254</text>
+  <use href="#icon-pc" x="765" y="668"/>
+  <rect x="694.6" y="693.0" width="140.8" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="765" y="705" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">BR2-PC (pc-client)</text>
+  <text x="765" y="720" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">10.3.10.10/24</text>
+  <rect x="503.3" y="102.0" width="83.5" height="24.0" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="545.0" y="117.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">10.1.10.0/24</text>
+  <rect x="753.3" y="102.0" width="83.5" height="24.0" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="795.0" y="117.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">10.1.20.0/24</text>
+  <rect x="441.1" y="200.0" width="137.7" height="24.0" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="510.0" y="215.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">OSPF · 10.1.255.0/30</text>
+  <rect x="761.1" y="200.0" width="137.7" height="24.0" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="830.0" y="215.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">OSPF · 10.1.255.4/30</text>
+  <rect x="581.0" y="270.0" width="177.9" height="24.0" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+  <text x="670.0" y="285.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">IBGP + OSPF · 10.1.255.8/30</text>
+  <rect x="354.1" y="372.0" width="131.8" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
+  <text x="420.0" y="387.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">EBGP · 200.1.1.0/30</text>
+  <rect x="854.1" y="372.0" width="131.8" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
+  <text x="920.0" y="387.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">EBGP · 200.2.2.0/30</text>
+  <rect x="598.2" y="444.0" width="143.7" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
+  <text x="670.0" y="459.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">EBGP · 200.100.0.0/30</text>
+  <rect x="354.8" y="562.0" width="130.4" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
+  <text x="420.0" y="577.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">WAN · 200.1.10.0/30</text>
+  <rect x="854.8" y="562.0" width="130.4" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
+  <text x="920.0" y="577.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">WAN · 200.2.20.0/30</text>
+  <rect x="30.5" y="450.0" width="229.0" height="52.0" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.2"/>
+  <use href="#icon-lock" x="43.5" y="476.0"/>
+  <text x="154.0" y="465.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#065F46">GRE over IPsec (IKEv2)</text>
+  <text x="154.0" y="479.5" text-anchor="middle" font-size="10.2" font-weight="500" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#065F46">Tunnel0/0/1 · 172.31.1.0/30</text>
+  <text x="154.0" y="493.5" text-anchor="middle" font-size="10.2" font-weight="500" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#065F46">OSPF Area 1 · MTU 1400/MSS 1360</text>
+  <rect x="1080.5" y="450.0" width="229.0" height="52.0" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.2"/>
+  <use href="#icon-lock" x="1093.5" y="476.0"/>
+  <text x="1204.0" y="465.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#065F46">GRE over IPsec (IKEv2)</text>
+  <text x="1204.0" y="479.5" text-anchor="middle" font-size="10.2" font-weight="500" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#065F46">Tunnel0/0/2 · 172.31.2.0/30</text>
+  <text x="1204.0" y="493.5" text-anchor="middle" font-size="10.2" font-weight="500" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#065F46">OSPF Area 2 · MTU 1400/MSS 1360</text>
+  <rect x="24" y="796" width="1292" height="38" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="42" y="819" font-size="11" font-weight="700" fill="#334155">图例 Legend:</text>
+  <line x1="128.0" y1="815" x2="156.0" y2="815" stroke="#334155" stroke-width="2.2"/>
+  <text x="163.0" y="819" font-size="11" fill="#334155">内部 OSPF / 接入链路</text>
+  <line x1="313.22" y1="815" x2="341.22" y2="815" stroke="#0369A1" stroke-width="2.4"/>
+  <text x="348.22" y="819" font-size="11" fill="#334155">公网 / EBGP 互联链路</text>
+  <line x1="498.44000000000005" y1="815" x2="526.44" y2="815" stroke="#059669" stroke-width="2.6" stroke-dasharray="6 3"/>
+  <text x="533.44" y="819" font-size="11" fill="#334155">GRE over IPsec 加密隧道 (ESP)</text>
+</svg>

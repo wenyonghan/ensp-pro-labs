@@ -1,0 +1,68 @@
+# eNSP Pro 实操技巧、接口映射与归档规范
+
+本文档整理了基于 **18 GB RAM / 10 vCPU / NAT 网络** 实验环境的 eNSP Pro 设备选型、分批开机、接口核对与实验材料归档规范。
+
+---
+
+## 1. 支持设备清单与角色映射建议
+
+本仓库实验设计基于以下 eNSP Pro 镜像环境：
+`ensp-ce`、`ensp-lsw`、`ensp-ne`、`ensp-ar`、`ensp-ap`、`ensp-ac`、`ensp-usg`、`ensp-antiddos`、`ensp-ips`、`pc-client`、`pc-server`、`sta`、`pc-dual`、`ensp-cloud`
+
+主力三套实验的推荐映射关系如下：
+
+| 逻辑角色 | 推荐镜像 | 选型原因 |
+| :--- | :--- | :--- |
+| 园区接入/核心交换机 | `ensp-lsw` | 启动快、内存占用低，完整支持 Eth-Trunk、MSTP、VRRP、OSPF、BFD、DHCP |
+| 企业网关/广域路由器/ISP | `ensp-ar` | 轻量稳定，完整支持 BGP、OSPF、Route-Policy、GRE、IPsec、NAT |
+| 园区边界安全网关 | `ensp-usg` | 真实防火墙安全域（Trust/DMZ/Untrust）、安全策略与 NAT Server 语义 |
+| 终端 / 服务器 | `pc-client` / `pc-server` | 轻量主机，支持静态 IP、DHCP 获取及 HTTP/FTP/Ping 测试 |
+| 宿主机自动化桥接 | `ensp-cloud` | 绑定虚拟机网卡后，可支持本机 Python 脚本直接 SSH 登录实验设备 |
+
+> **提示**：`ensp-ce` / `ensp-ne` 单台内存占用明显高于 `ensp-lsw` / `ensp-ar`。在 18 GB 内存约束下，主力拓扑建议以 `ensp-lsw` + `ensp-ar` + 单台 `ensp-usg` 为主；如需专项测试 BGP/EVPN 特性，可单独拉取 2~3 台 `ensp-ne`/`ensp-ce` 验证。
+
+---
+
+## 2. 18 GB 内存下的稳定开机顺序
+
+切忌在拓扑连线完成后“一键全选启动”，10 核 CPU 与 18 GB 内存容易瞬间拉满导致设备启动超时。推荐**分批启动**：
+
+1. **第一批（最耗资源）**：先启动 `ensp-usg`（如有），等待约 60~90 秒至 CLI 可正常响应回车。
+2. **第二批（核心与出口）**：启动核心交换机 `CORE-SW1/2` 与边界路由器 `ensp-ar`，间隔 15~20 秒再启动下一批。
+3. **第三批（接入与终端）**：启动接入交换机 `ACC-SW1/2` 和 `pc-client`/`pc-server`。
+4. **及时提交与保存配置**：`ensp-lsw`（VRPv8 提示符带 `~`）配置需先执行 `commit`，所有设备最后在用户视图执行 `save`（输入 `y`），防止虚拟机挂起或重启后配置丢失。
+
+---
+
+## 3. 接口编号核对与平台差异备忘
+
+eNSP Pro 不同镜像版本的默认板卡槽位与旧版 eNSP 存在差异，动手连线和配置前先在每台设备上执行 `display interface brief` 核对接口编号：
+
+- **实际实机口号经验（以 Lab 01 实机沙箱为准）**：
+  - `ensp-lsw` 业务口为 `GE1/0/1 ~ GE1/0/10`（非旧版 `GE0/0/1~24`）；
+  - `ensp-usg` 业务口从 `GE0/0/0 ~ GE0/0/9` 开始，`MEth0/0/0` 为带外管理口；
+  - `ensp-ar` 业务口从 `GE0/0/0 ~ GE0/0/9` 开始。
+- **MSTP 域激活命令差异**：新版 `ensp-lsw` 在 `stp region-configuration` 视图下使用 `commit` 生效域配置（不再使用旧版 `active region-configuration`）。
+- **聚合口成员添加差异**：`ensp-lsw` 的 `Eth-Trunk` 视图下 `trunkport` 不支持 `to` 连续范围写法，需逐个接口添加（或在物理接口下执行 `eth-trunk 1`）。
+
+---
+
+## 4. `ensp-cloud` 桥接宿主机运行 Python 脚本（Lab 03 适用）
+
+为了让 `scripts/backup_and_baseline.py` 能从宿主机直接 SSH 连接 eNSP Pro 内的虚拟设备：
+
+1. 在拓扑中拖入 `ensp-cloud`，绑定到与宿主机/VM 互通的虚拟网卡（如 NAT 网段 `192.168.194.x` 或 Host-Only 网卡）。
+2. 将 `ensp-cloud` 连线至管理交换机（或某台核心/接入设备的管理 VLAN 99 接口）。
+3. 为各虚拟设备配置与 `ensp-cloud` 同网段的管理 IP（或通过管理网关路由可达），并在设备上开启 `stelnet server enable` 与 SSH 用户认证。
+4. 复制 `scripts/inventory.example.yaml` 为 `scripts/inventory.yaml`（已被 `.gitignore` 忽略，不会泄露凭据），填入管理 IP 后运行脚本。
+
+---
+
+## 5. 实验材料归档规范
+
+每完成一个实验的实机验证，按以下清单整理归档至对应目录：
+
+1. **拓扑与沙箱包**：以最终实机连线为基准同步更新 `topology/` 下的 `.svg` 矢量拓扑图与实机画布截图；导出的沙箱 `.zip` 仅在本地 `topology/` 保留（已被 `.gitignore` 忽略，不推送到 GitHub）。
+2. **配置提取与脱敏**：未开始实操的实验 `configs/` 保持置空；做完实验导出沙箱压缩包后，从 `.zip` 提取各设备 `.cfg` 至 `configs/`，清除系统默认冗余段、设备摘要哈希与密文口令。
+3. **验证记录整理**：将 `display` 巡检输出、长 Ping 倒换及业务隔离测试结果整理归档至 `verification/`。
+4. **搭建思路沉淀**：提炼该实验的分阶段搭建顺序与关键设计取舍，写入对应实验的 `BUILD_NOTES.md`。
