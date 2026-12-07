@@ -11,10 +11,10 @@
 | 实验项目 | 网络设备总数 | 主机/云桥节点 | eNSP Pro 选型方案（稳态优先） | 可选替换机型说明 | 并发内存压力评估 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Lab 01：高可用园区网** | **6 台** | `pc-client` ×2<br/>`pc-server` ×3 | `ensp-lsw` ×4（接入/核心）<br/>`ensp-usg` ×1（边界防火墙）<br/>`ensp-ar` ×1（ISP 模拟） | 核心层在内存充裕环境下可按需替换 `ensp-ce`，稳态运行推荐保留 `ensp-lsw` | **中高（安全）**：仅含 1 台 `ensp-usg`，分批开机可稳跑 |
-| **Lab 02：多分支广域与 BGP** | **7 台** | `pc-client` ×2<br/>`pc-server` ×2 | `ensp-lsw` ×1（总部核心）<br/>`ensp-ar` ×6（双出口/双 ISP/双分支） | 两台 `ISP` 节点可按需替换为 `ensp-ne` 验证运营商特性，内存紧张则保持 `ensp-ar` | **中等（稳健）**：无 `ensp-usg`，纯路由+交换负载低 |
-| **Lab 03：现网平滑割接** | **7~8 台** | `pc-client` ×1<br/>`pc-server` ×1<br/>`ensp-cloud` ×1 | `ensp-lsw` ×3~4（老核心/新双核心/接入）<br/>`ensp-ar` ×3~4（老出口/新双出口/对端） | 割接完成后立即关闭已退网的老旧网元，进一步释放内存 | **中等（可控）**：通过退网设备及时关机保持低水位 |
+| **Lab 02：多分支广域与 BGP** | **7 台** | `pc-client` ×2<br/>`pc-server` ×2 | `ensp-lsw` ×1（总部核心，≤10 口）<br/>`ensp-ar` ×6（双出口/双 ISP/双分支 EBGP） | 两台 `ISP` 节点可按需替换为 `ensp-ne` 验证运营商特性，内存紧张则保持 `ensp-ar` | **中等（稳健）**：无 `ensp-usg`，纯路由+交换负载低 |
+| **Lab 03：现网平滑割接** | **并发 5 台（退网后 4 台）** | `pc-client` ×1<br/>`pc-server` ×1<br/>`ensp-cloud` ×1 | `ensp-lsw` ×4（接入/老核心/新双核心，≤10 口）<br/>`ensp-ar` ×1（保持不变的出口 `GW-EXIT`） | `ensp-cloud` 固定插在 `ACC-SW1` VLAN 99 全程不拔线；割接后关闭 `OLD-CORE` 释放内存 | **低（极稳）**：稳态仅 4 台设备运行 |
 
-> **选型边界**：所有主力实验**避免在同一张拓扑内同时启动 ≥ 2 台 `ensp-usg` 或多台 `ensp-ce`/`ensp-ne`**；`ensp-ac`/`ensp-ap`/`ensp-ips` 等专项设备建议按需单独建立轻量独立拓扑进行验证。
+> **选型与端口边界**：所有主力实验**避免在同一张拓扑内同时启动 ≥ 2 台 `ensp-usg` 或多台 `ensp-ce`/`ensp-ne`**；所有 `ensp-lsw` 交换机严格遵守 **10 口物理约束（`GE1/0/1 ~ GE1/0/10`）**。`ensp-ac`/`ensp-ap`/`ensp-ips` 等专项设备建议按需单独建立轻量独立拓扑进行验证。
 
 ---
 
@@ -26,17 +26,16 @@
 - [x] 自底向上分 5 阶段完成实机调试并提取脱敏配置归档至 `lab01-campus-ha/configs/`（同步沉淀 [BUILD_NOTES.md](../lab01-campus-ha/BUILD_NOTES.md)）。
 - [x] 按 [Lab 01 验证清单](../lab01-campus-ha/verification/CHECKLIST.md) 完成 7 项基线巡检与 4 项 HA 倒换测试并回填实测丢包数/状态。
 
-### Milestone 2：Lab 02 广域网互联与 BGP 流量工程
-- [ ] 搭建总部双出口 + 双 ISP + 双分支（`GRE over IPsec`）实验拓扑（`configs/` 初始置空，待实操后从沙箱导出提取）。
-- [ ] 调试 **OSPF ↔ BGP 双点双向重分发防环**（`Route-Policy + Tag`），核验无次优路径与路由震荡。
-- [ ] 调试 BGP Outbound（`Local_Preference`）与 Inbound（`AS_Path` 附加 / `MED`）分流策略并实测 ISP-A 断链倒换。
-- [ ] 调试 `GRE over IPsec` 并抓包验证 ESP 封装，调优 `mtu` 与 `tcp adjust-mss` 验证大包互通。
+### Milestone 2：Lab 02 广域网互联与 BGP 流量工程（HCIP 级）
+- [ ] 搭建总部双出口（`AS 65001`）+ 双 ISP（`AS 65100/65200`）+ 双分支（`AS 65002/65003`）全网 EBGP 实验拓扑（`configs/` 初始置空，待实操后从沙箱导出提取）。
+- [ ] 调试 **OSPF ↔ BGP 双点双向重分发防环与次优防护**（`Route-Policy + Tag + IP-Prefix` 与华为 BGP `preference 20 200 200`），核验无回灌、无次优路径。
+- [ ] 调试 BGP Outbound（`Local_Preference`）、Inbound（`AS_Path` 追加）与 `IP-Prefix` 防 Transit AS 策略，实测 `ISP-A` 断链倒换（选做：`MED` 拓展）。
 - [ ] 将沙箱配置脱敏提取至 `lab02-multi-branch-wan-bgp/configs/`，验证记录归档至 `verification/`。
 
-### Milestone 3：Lab 03 现网割接与自动化基线比对
-- [ ] 搭建老网（单核心/单出口）并开启业务 `ping -t` 持续监控，使用 `scripts/backup_and_baseline.py` 采集 `pre-cutover` 基线（`configs/` 初始置空，待实操后提取）。
-- [ ] 按 [Lab 03 割接检查单](../lab03-live-network-cutover/docs/CUTOVER_CHECKLIST.md) 旁路预搭新双核心与新出口。
-- [ ] 执行可控割接切流，记录业务中断时间，采集 `post-cutover` 基线并用 `scripts/diff_baseline.py` 生成 Diff 报告。
+### Milestone 3：Lab 03 现网割接与自动化基线比对（HCIP 级）
+- [ ] 搭建 5 台设备老网+旁路底座，在 `ACC-SW1` (`GE1/0/2`) 接入 `ensp-cloud` 并开启 `PC-BIZ` 长 Ping，使用 `scripts/backup_and_baseline.py` 采集 `pre-cutover` 基线（`configs/` 初始置空，待实操后提取）。
+- [ ] 按 [Lab 03 割接检查单](../lab03-live-network-cutover/docs/CUTOVER_CHECKLIST.md) 旁路预搭 `NEW-CORE1/2`，`GW-EXIT` 配置 `preference 5` 静态路由锁死老路径。
+- [ ] 执行可控割接切流（放通上行 → VRRP 接管 `.254` → 撤销 `preference 5` 静态切 OSPF，可选 BFD），记录中断时间，用 `scripts/diff_baseline.py` 生成 Diff 报告并下电 `OLD-CORE`。
 - [ ] 独立执行一次**回退演练**，验证 5 分钟内恢复至老网基线。
 
 ### Milestone 4：全库实测数据与工程文件收口

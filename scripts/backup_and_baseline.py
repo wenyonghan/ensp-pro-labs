@@ -41,12 +41,53 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "Route Flags: R - relay, D - download to fib\n"
             "Routing Table : Public\n"
             "Destination/Mask    Proto   Pre  Cost      NextHop         Interface\n"
-            "      0.0.0.0/0     Static  60   0         10.20.255.2     Vlanif801\n"
-            "    10.20.10.0/24   Direct  0    0         10.20.10.254    Vlanif10\n"
-            "   172.20.100.0/24  Static  60   0         10.20.255.2     Vlanif801\n"
+            "      0.0.0.0/0     OSPF    10   2         10.20.255.18    Vlanif811\n"
+            "   172.20.100.0/24  OSPF    10   3         10.20.255.18    Vlanif811\n"
         )
-        ospf_peer = "OSPF Process 1 with Router ID 10.20.254.1\nTotal Peer(s): 0\n"
-        vrrp_brief = "Total:0  Master:0  Backup:0  Non-active:0\n"
+        ospf_core = (
+            "OSPF Process 1 with Router ID 10.20.254.1\n"
+            "Area Id          Interface                        Neighbor id      State\n"
+            "0.0.0.0          Vlanif800                        10.20.254.2      Full\n"
+            "0.0.0.0          Vlanif811                        10.20.254.10     Full\n"
+        )
+        vrrp_brief = (
+            "VRID  State        Interface                Type     Virtual IP\n"
+            "10    Initialize   Vlanif10                 Normal   10.20.10.254\n"
+        )
+        acc_stp = (
+            "MSTID  Port                        Role  STP State     Protection\n"
+            "0      GE1/0/3                     ROOT  FORWARDING    NONE\n"
+            "1      GE1/0/3                     ROOT  FORWARDING    NONE\n"
+        )
+        acc_iface = (
+            "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
+            "GE1/0/1                     up    up          0%     0%          0          0\n"
+            "GE1/0/2                     up    up          0%     0%          0          0\n"
+            "GE1/0/3                     up    up          1%     1%          0          0\n"
+            "GE1/0/4                     down  down        0%     0%          0          0\n"
+            "GE1/0/5                     down  down        0%     0%          0          0\n"
+        )
+        core_iface = (
+            "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
+            "GE1/0/1                     down  down        0%     0%          0          0\n"
+            "GE1/0/8                     up    up          1%     1%          0          0\n"
+            "GE1/0/9                     up    up          1%     1%          0          0\n"
+            "GE1/0/10                    up    up          1%     1%          0          0\n"
+        )
+        gw_routing = (
+            "Route Flags: R - relay, D - download to fib\n"
+            "Routing Table : Public\n"
+            "Destination/Mask    Proto   Pre  Cost      NextHop         Interface\n"
+            "    10.20.10.0/24   Static  5    0         10.20.255.1     GE0/0/0\n"
+            "   172.20.100.0/24  Direct  0    0         172.20.100.254  GE0/0/3\n"
+        )
+        gw_iface = (
+            "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
+            "GE0/0/0                     up    up          1%     1%          0          0\n"
+            "GE0/0/1                     up    up          0%     0%          0          0\n"
+            "GE0/0/2                     up    up          0%     0%          0          0\n"
+            "GE0/0/3                     up    up          1%     1%          0          0\n"
+        )
     else:
         routing_core = (
             "Route Flags: R - relay, D - download to fib\n"
@@ -56,30 +97,68 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "    10.20.10.0/24   Direct  0    0         10.20.10.251    Vlanif10\n"
             "   172.20.100.0/24  OSPF    10   3         10.20.255.18    Vlanif811\n"
         )
-        ospf_peer = (
+        ospf_core = (
             "OSPF Process 1 with Router ID 10.20.254.1\n"
             "Area Id          Interface                        Neighbor id      State\n"
             "0.0.0.0          Vlanif800                        10.20.254.2      Full\n"
-            "0.0.0.0          Vlanif811                        10.20.254.11     Full\n"
+            "0.0.0.0          Vlanif811                        10.20.254.10     Full\n"
         )
         vrrp_brief = (
             "VRID  State        Interface                Type     Virtual IP\n"
             "10    Master       Vlanif10                 Normal   10.20.10.254\n"
         )
+        acc_stp = (
+            "MSTID  Port                        Role  STP State     Protection\n"
+            "0      GE1/0/4                     ROOT  FORWARDING    NONE\n"
+            "0      GE1/0/5                     ALTE  DISCARDING    NONE\n"
+            "1      GE1/0/4                     ROOT  FORWARDING    NONE\n"
+            "1      GE1/0/5                     ALTE  DISCARDING    NONE\n"
+        )
+        acc_iface = (
+            "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
+            "GE1/0/1                     up    up          0%     0%          0          0\n"
+            "GE1/0/2                     up    up          0%     0%          0          0\n"
+            "GE1/0/3                     down  down        0%     0%          0          0\n"
+            "GE1/0/4                     up    up          1%     1%          0          0\n"
+            "GE1/0/5                     up    up          0%     0%          0          0\n"
+        )
+        core_iface = (
+            "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
+            "GE1/0/1                     up    up          1%     1%          0          0\n"
+            "GE1/0/8                     up    up          1%     1%          0          0\n"
+            "GE1/0/9                     up    up          1%     1%          0          0\n"
+            "GE1/0/10                    up    up          1%     1%          0          0\n"
+        )
+        gw_routing = (
+            "Route Flags: R - relay, D - download to fib\n"
+            "Routing Table : Public\n"
+            "Destination/Mask    Proto   Pre  Cost      NextHop         Interface\n"
+            "    10.20.10.0/24   OSPF    10   2         10.20.255.17    GE0/0/1\n"
+            "                    OSPF    10   2         10.20.255.21    GE0/0/2\n"
+            "   172.20.100.0/24  Direct  0    0         172.20.100.254  GE0/0/3\n"
+        )
+        gw_iface = (
+            "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
+            "GE0/0/0                     down  down        0%     0%          0          0\n"
+            "GE0/0/1                     up    up          1%     1%          0          0\n"
+            "GE0/0/2                     up    up          1%     1%          0          0\n"
+            "GE0/0/3                     up    up          1%     1%          0          0\n"
+        )
 
-    stp_brief = (
+    core_stp = (
         "MSTID  Port                        Role  STP State     Protection\n"
-        "0      GigabitEthernet0/0/21       ROOT  FORWARDING    NONE\n"
-        "0      GigabitEthernet0/0/22       ALTE  DISCARDING    NONE\n"
-    )
-    iface_brief = (
-        "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
-        "GigabitEthernet0/0/1        up    up          0%     0%          0          0\n"
-        "GigabitEthernet0/0/21       up    up          1%     1%          0          0\n"
+        "0      GE1/0/1                     DESI  FORWARDING    NONE\n"
+        "0      Eth-Trunk1                  DESI  FORWARDING    NONE\n"
     )
     arp_brief = (
         "IP ADDRESS      MAC ADDRESS     EXPIRE(M) TYPE        INTERFACE\n"
-        "10.20.10.10     5489-98ab-1001  18        D-0         GE0/0/1\n"
+        "10.20.10.10     5489-98ab-1001  18        D-0         GE1/0/1\n"
+    )
+    gw_ospf = (
+        "OSPF Process 1 with Router ID 10.20.254.10\n"
+        "Area Id          Interface                        Neighbor id      State\n"
+        "0.0.0.0          GE0/0/1                          10.20.254.1      Full\n"
+        "0.0.0.0          GE0/0/2                          10.20.254.2      Full\n"
     )
 
     return {
@@ -87,10 +166,10 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "config": f"# Synthetic config snapshot ({phase})\nsysname NEW-CORE1\nreturn\n",
             "baselines": {
                 "display ip routing-table": routing_core,
-                "display ospf peer brief": ospf_peer,
+                "display ospf peer brief": ospf_core,
                 "display vrrp brief": vrrp_brief,
-                "display stp brief": stp_brief,
-                "display interface brief": iface_brief,
+                "display stp brief": core_stp,
+                "display interface brief": core_iface,
                 "display arp brief": arp_brief,
             },
         },
@@ -99,12 +178,26 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "baselines": {
                 "display ip routing-table": (
                     "Destination/Mask    Proto   Pre  Cost      NextHop         Interface\n"
-                    "      0.0.0.0/0     Static  60   0         10.20.99.1      Vlanif99\n"
+                    "      0.0.0.0/0     Static  60   0         10.20.99.250    Vlanif99\n"
+                    if not is_post
+                    else "Destination/Mask    Proto   Pre  Cost      NextHop         Interface\n"
+                    "      0.0.0.0/0     Static  60   0         10.20.99.251    Vlanif99\n"
                 ),
                 "display ospf peer brief": "OSPF not enabled on access switch\n",
                 "display vrrp brief": "Total:0  Master:0  Backup:0  Non-active:0\n",
-                "display stp brief": stp_brief,
-                "display interface brief": iface_brief,
+                "display stp brief": acc_stp,
+                "display interface brief": acc_iface,
+                "display arp brief": arp_brief,
+            },
+        },
+        "GW-EXIT": {
+            "config": f"# Synthetic config snapshot ({phase})\nsysname GW-EXIT\nreturn\n",
+            "baselines": {
+                "display ip routing-table": gw_routing,
+                "display ospf peer brief": gw_ospf,
+                "display vrrp brief": "Total:0  Master:0  Backup:0  Non-active:0\n",
+                "display stp brief": "STP not enabled on AR router\n",
+                "display interface brief": gw_iface,
                 "display arp brief": arp_brief,
             },
         },

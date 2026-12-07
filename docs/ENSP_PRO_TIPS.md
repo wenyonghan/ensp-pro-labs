@@ -14,7 +14,7 @@
 | 逻辑角色 | 推荐镜像 | 选型原因 |
 | :--- | :--- | :--- |
 | 园区接入/核心交换机 | `ensp-lsw` | 启动快、内存占用低，完整支持 Eth-Trunk、MSTP、VRRP、OSPF、BFD、DHCP |
-| 企业网关/广域路由器/ISP | `ensp-ar` | 轻量稳定，完整支持 BGP、OSPF、Route-Policy、GRE、IPsec、NAT |
+| 企业网关/广域路由器/ISP | `ensp-ar` | 轻量稳定，完整支持 BGP、OSPF、Route-Policy、NAT、静态路由策略 |
 | 园区边界安全网关 | `ensp-usg` | 真实防火墙安全域（Trust/DMZ/Untrust）、安全策略与 NAT Server 语义 |
 | 终端 / 服务器 | `pc-client` / `pc-server` | 轻量主机，支持静态 IP、DHCP 获取及 HTTP/FTP/Ping 测试 |
 | 宿主机自动化桥接 | `ensp-cloud` | 绑定虚拟机网卡后，可支持本机 Python 脚本直接 SSH 登录实验设备 |
@@ -38,8 +38,8 @@
 
 eNSP Pro 不同镜像版本的默认板卡槽位与旧版 eNSP 存在差异，动手连线和配置前先在每台设备上执行 `display interface brief` 核对接口编号：
 
-- **实际实机口号经验（以 Lab 01 实机沙箱为准）**：
-  - `ensp-lsw` 业务口为 `GE1/0/1 ~ GE1/0/10`（非旧版 `GE0/0/1~24`）；
+- **实际实机口号与 10 口硬性约束（以 Lab 01 实机沙箱为准）**：
+  - **`ensp-lsw` 仅有 10 个业务口**：编号固定为 `GE1/0/1 ~ GE1/0/10`（非旧版 eNSP 24 口 `GE0/0/1~24`），所有实验拓扑与自动化脚本均强制遵守单台交换机用口 ≤ 10；
   - `ensp-usg` 业务口从 `GE0/0/0 ~ GE0/0/9` 开始，`MEth0/0/0` 为带外管理口；
   - `ensp-ar` 业务口从 `GE0/0/0 ~ GE0/0/9` 开始。
 - **MSTP 域激活命令差异**：新版 `ensp-lsw` 在 `stp region-configuration` 视图下使用 `commit` 生效域配置（不再使用旧版 `active region-configuration`）。
@@ -52,7 +52,7 @@ eNSP Pro 不同镜像版本的默认板卡槽位与旧版 eNSP 存在差异，�
 为了让 `scripts/backup_and_baseline.py` 能从宿主机直接 SSH 连接 eNSP Pro 内的虚拟设备：
 
 1. 在拓扑中拖入 `ensp-cloud`，绑定到与宿主机/VM 互通的虚拟网卡（如 NAT 网段 `192.168.194.x` 或 Host-Only 网卡）。
-2. 将 `ensp-cloud` 连线至管理交换机（或某台核心/接入设备的管理 VLAN 99 接口）。
+2. 将 `ensp-cloud` 连线至管理交换机（在 Lab 03 中推荐固定接入 `ACC-SW1 GE1/0/2` 的管理 `VLAN 99`，割接与回退全程无需拔插连线）。
 3. 为各虚拟设备配置与 `ensp-cloud` 同网段的管理 IP（或通过管理网关路由可达），并在设备上开启 `stelnet server enable` 与 SSH 用户认证。
 4. 复制 `scripts/inventory.example.yaml` 为 `scripts/inventory.yaml`（已被 `.gitignore` 忽略，不会泄露凭据），填入管理 IP 后运行脚本。
 

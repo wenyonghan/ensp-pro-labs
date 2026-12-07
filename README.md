@@ -1,7 +1,7 @@
 # Huawei eNSP Pro 企业网工程实验与配置归档
 
 > **项目定位**：面向企业园区网高可用、广域网多出口策略选路与现网平滑割接的 Huawei eNSP Pro 工程化实验仓库  
-> **核心技术**：`Enterprise Campus HA` · `BGP Multi-Homing` · `GRE over IPsec` · `Live Cutover SOP` · `Python NetOps`
+> **核心技术**：`Enterprise Campus HA` · `BGP Multi-Homing` · `EBGP Multi-Branch` · `Live Cutover SOP` · `Python NetOps`
 
 ---
 
@@ -10,8 +10,8 @@
 本仓库基于 **Huawei eNSP Pro** 平台（针对单机 `18 GB RAM / 10 vCPU` 实验环境进行网元选型与拓扑规模优化），围绕企业网络工程全生命周期的三个典型阶段构建 3 套互补的实战实验，并配套轻量级 Python 配置备份与基线比对工具：
 
 1. **新建（Greenfield）— Lab 01**：大型企业高可用园区网设计与部署（二层防环、网关冗余、毫秒级故障收敛、边界安全域隔离与 NAT 发布）。
-2. **互联与选路（WAN & BGP）— Lab 02**：多分支广域互联与双 ISP 出口策略选路（OSPF/BGP 双点双向重分发防环、BGP 上下行流量工程、GRE over IPsec 加密隧道）。
-3. **改造与割接（Brownfield Cutover）— Lab 03**：现网单点老旧架构向双核心高可用架构平滑割接实战（变更 SOP、割接前后基线自动 Diff、可控流量迁移与回退演练）。
+2. **互联与选路（WAN & BGP）— Lab 02**：多分支广域互联与双 ISP 出口策略选路（全网 EBGP 多分支互联、OSPF/BGP 双点双向重分发防环与优先级防次优、BGP 出/入向流量工程与防 Transit AS）。
+3. **改造与割接（Brownfield Cutover）— Lab 03**：现网单核心静态架构向双核心 VRRP + OSPF 高可用架构平滑割接实战（变更 SOP、割接前后基线自动 Diff、可控流量迁移与 5 分钟回退演练）。
 
 ---
 
@@ -20,8 +20,8 @@
 | 编号 | 项目名称与文档入口 | 拓扑规模与机型 | 核心技术栈 | 交付物清单 | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Lab 01** | [大型企业高可用园区网设计与部署](./lab01-campus-ha/README.md) | 6 台网络设备 + 5 台主机<br/>(`ensp-lsw`, `ensp-usg`, `ensp-ar`, `pc-client`, `pc-server`) | `Eth-Trunk` · `MSTP` · `VRRP` · `DHCP冗余` · `OSPF` · `BFD` · `USG安全策略/NAT` | 完整 HLD/LLD、矢量拓扑图与实机画布截图、[搭建思路笔记](./lab01-campus-ha/BUILD_NOTES.md)、6 份实机脱敏配置、4 项 HA 倒换实测记录 | `已完成 / 已实机验证` |
-| **Lab 02** | [企业多分支广域互联与双 ISP 出口选路](./lab02-multi-branch-wan-bgp/README.md) | 7 台网络设备 + 4 台主机<br/>(`ensp-lsw`, `ensp-ar`, 可选 `ensp-ne`) | `OSPF/BGP 双点双向防环` · `Route-Policy/Tag` · `BGP选路(LP/AS-Path/MED)` · `GRE over IPsec` | 完整蓝图、矢量拓扑图、双 ISP 选路策略、隧道 MTU/TCP-MSS 调优设计（`configs/` 初始置空，待实操后导入沙箱配置） | `蓝图完成 / 待实操落地` |
-| **Lab 03** | [企业现网平滑割接与改造实战](./lab03-live-network-cutover/README.md) | 7~8 台网络设备 + 主机 + `ensp-cloud`<br/>(`ensp-lsw`, `ensp-ar`, `ensp-cloud`) | `现网割接SOP` · `旁路预搭` · `路由优先级/VRRP平滑切流` · `回退预案` | 改造前后矢量对比拓扑、5 阶段割接检查单、自动基线 Diff 报告流程（`configs/` 初始置空，待实操后导入沙箱配置） | `蓝图完成 / 待实操落地` |
+| **Lab 02** | [企业多分支广域互联与双 ISP 出口选路](./lab02-multi-branch-wan-bgp/README.md) | 7 台网络设备 + 4 台主机<br/>(`ensp-lsw`, `ensp-ar`, 可选 `ensp-ne`) | `全网 EBGP 多分支互联` · `OSPF/BGP 双点双向防环` · `BGP 选路(LP/AS-Path)` · `IP-Prefix 防 Transit AS` | 完整蓝图、10 口交换机端口矩阵、矢量拓扑图、双 ISP 选路与华为优先级防次优设计（`configs/` 初始置空，待实操后导入沙箱配置） | `蓝图完成 / 待实操落地` |
+| **Lab 03** | [企业现网平滑割接与改造实战](./lab03-live-network-cutover/README.md) | 并发最多 5 台网络设备（退网后 4 台）+ 2 台主机 + `ensp-cloud`<br/>(`ensp-lsw` ×4, `ensp-ar` ×1) | `现网割接SOP` · `旁路预搭` · `MSTP/VRRP 网关接管` · `静态优先级切 OSPF` · `回退预案` · `可选 BFD` | 改造前后矢量对比拓扑、10 口交换机端口矩阵、5 阶段割接检查单、自动基线 Diff 报告流程（`configs/` 初始置空，待实操后导入沙箱配置） | `蓝图完成 / 待实操落地` |
 | **Toolkit** | [轻量级配置备份与基线 Diff 工具](./scripts/README.md) | Python 3 + `Netmiko` + `PyYAML` | `SSH自动化采集` · `difflib基线比对` · `Markdown报告生成` | 专为 Lab 03 割接前后状态比对打造，支持 `--dry-run` 离线演示与实机一键采集 | `脚本可用 / 已验证dry-run` |
 
 ---
@@ -49,8 +49,8 @@
 | **Lab 01** | Core-SW1 整机断电（MSTP + VRRP + DHCP 备份） | 接入侧自动重收敛，备核接管网关与 DHCP | `CORE-SW2` 全部 4 个 VRRP 组升为 `Master`；仿真环境断电倒换丢包 **10 个**（`seq 10~19`） | [Lab 01 验证清单](./lab01-campus-ha/verification/CHECKLIST.md) |
 | **Lab 01** | DMZ Web 服务通过 Untrust NAT Server 对外发布 | 外网仅放通指定端口服务，外网直连内网隔离 | `nat server dmz_web`（`202.100.1.6:80 → 172.16.10.2:80`）生效；外网直 ping `10.10.10.1` 返回 `Destination Net Unreachable` | [Lab 01 验证清单](./lab01-campus-ha/verification/CHECKLIST.md) |
 | **Lab 02** | 双 ISP 链路主备切换（ISP-A 断链自动切 ISP-B） | BGP 路由撤销与回程选路自动生效，无次优/环路 | `[待实机实测填入]` | [Lab 02 实验蓝图](./lab02-multi-branch-wan-bgp/README.md) |
-| **Lab 02** | 总部-分支 GRE over IPsec 加密通信与大包传输 | ESP 抓包验证加密生效，调整 MTU/MSS 后无分片丢包 | `[待实机实测填入]` | [Lab 02 实验蓝图](./lab02-multi-branch-wan-bgp/README.md) |
-| **Lab 03** | 单核心老网平滑割接至双核心/双出口新网 | 业务总中断窗口 < 10 秒，脚本 Diff 零异常路由丢失 | `[待实机实测填入]` | [Lab 03 割接检查单](./lab03-live-network-cutover/docs/CUTOVER_CHECKLIST.md) |
+| **Lab 02** | 全网 EBGP 多分支互通与防 Transit AS（`BR1/BR2` 回程选路） | `ISP-B` 不学习过境路由，`tracert` 往返主走 `ISP-A` | `[待实机实测填入]` | [Lab 02 实验蓝图](./lab02-multi-branch-wan-bgp/README.md) |
+| **Lab 03** | 单核心老网平滑割接至双核心 VRRP + OSPF 高可用新网 | 业务总中断窗口 < 10 秒，脚本 Diff 零异常路由丢失 | `[待实机实测填入]` | [Lab 03 割接检查单](./lab03-live-network-cutover/docs/CUTOVER_CHECKLIST.md) |
 | **Lab 03** | 模拟割接异常触发 5 分钟内快速回退演练 | 回退后业务 100% 恢复至 Pre-Cutover 基线 | `[待实机实测填入]` | [Lab 03 割接检查单](./lab03-live-network-cutover/docs/CUTOVER_CHECKLIST.md) |
 
 ---
@@ -71,10 +71,10 @@ ensp-pro-labs/
 │   ├── topology/                      # 矢量拓扑图 (SVG)、实机画布截图与本地沙箱包说明
 │   └── verification/                  # display 验证命令与故障倒换实测记录 (CHECKLIST.md)
 ├── lab02-multi-branch-wan-bgp/        # Lab 2：多分支广域互联与双 ISP 选路
-│   ├── README.md                      # 完整实验蓝图（AS 规划、选路策略、VPN）
+│   ├── README.md                      # 完整实验蓝图（AS 规划、防环、选路策略）
 │   ├── configs/                       # 配置归档目录（初始置空，待实操后导入）
 │   ├── topology/                      # 矢量拓扑图 (SVG) 与拓扑归档
-│   └── verification/                  # BGP/IPsec 验证与抓包归档目录
+│   └── verification/                  # BGP 路由与选路验证归档目录
 ├── lab03-live-network-cutover/        # Lab 3：企业现网平滑割接与改造实战
 │   ├── README.md                      # 改造前/后架构对比与 5 阶段割接 SOP
 │   ├── docs/CUTOVER_CHECKLIST.md      # 可勾选割接实施与回退检查单

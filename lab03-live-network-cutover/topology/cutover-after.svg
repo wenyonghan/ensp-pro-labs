@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 635" width="1260" height="635" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 635" width="1180" height="635" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <defs>
     <filter id="card-shadow" x="-8%" y="-8%" width="116%" height="120%">
       <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.10"/>
     </filter>
 
-    <!-- L3 Core Switch Icon (Huawei enterprise blue 3D block with 4-way arrows) -->
+    <!-- L3 Core Switch Icon -->
     <g id="icon-l3-switch" filter="url(#card-shadow)">
       <polygon points="-26,-10 -16,-20 26,-20 16,-10" fill="#3B82F6" stroke="#1E3A8A" stroke-width="1.3" stroke-linejoin="round"/>
       <polygon points="16,-10 26,-20 26,8 16,18" fill="#1E40AF" stroke="#1E3A8A" stroke-width="1.3" stroke-linejoin="round"/>
@@ -19,7 +19,7 @@
       <text x="15" y="18.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="#FFFFFF">L3</text>
     </g>
 
-    <!-- L2 Access Switch Icon (Steel blue flat chassis with opposing port arrows) -->
+    <!-- L2 Access Switch Icon -->
     <g id="icon-l2-switch" filter="url(#card-shadow)">
       <polygon points="-26,-7 -16,-16 26,-16 16,-7" fill="#38BDF8" stroke="#0C4A6E" stroke-width="1.3" stroke-linejoin="round"/>
       <polygon points="16,-7 26,-16 26,6 16,15" fill="#0369A1" stroke="#0C4A6E" stroke-width="1.3" stroke-linejoin="round"/>
@@ -31,7 +31,7 @@
       <text x="15" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="#FFFFFF">L2</text>
     </g>
 
-    <!-- Router Icon (Classic blue cylindrical puck with 4-way arrows) -->
+    <!-- Router Icon -->
     <g id="icon-router" filter="url(#card-shadow)">
       <path d="M-24,-4 L-24,10 A24,10 0 0,0 24,10 L24,-4 Z" fill="#1E40AF" stroke="#1E3A8A" stroke-width="1.3"/>
       <ellipse cx="0" cy="-4" rx="24" ry="10.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.3"/>
@@ -42,23 +42,7 @@
       <polygon points="-14,1 -8,2 -11,-2.5" fill="#FFFFFF"/>
     </g>
 
-    <!-- Firewall Icon (Brick wall red/orange with shield badge) -->
-    <g id="icon-firewall" filter="url(#card-shadow)">
-      <rect x="-25" y="-17" width="50" height="34" rx="4" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.4"/>
-      <line x1="-25" y1="-6" x2="25" y2="-6" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="-25" y1="5" x2="25" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="-8" y1="-17" x2="-8" y2="-6" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="9" y1="-17" x2="9" y2="-6" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="-16" y1="-6" x2="-16" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="0" y1="-6" x2="0" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="16" y1="-6" x2="16" y2="5" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="-8" y1="5" x2="-8" y2="17" stroke="#FCA5A5" stroke-width="1.2"/>
-      <line x1="9" y1="5" x2="9" y2="17" stroke="#FCA5A5" stroke-width="1.2"/>
-      <path d="M0,-12 L10,-8 L10,1 C10,7 5,11 0,13 C-5,11 -10,7 -10,1 L-10,-8 Z" fill="#F59E0B" stroke="#7F1D1D" stroke-width="1.2"/>
-      <text x="0" y="3.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7F1D1D">FW</text>
-    </g>
-
-    <!-- Server Icon (Dark slate tower) -->
+    <!-- Server Icon -->
     <g id="icon-server" filter="url(#card-shadow)">
       <rect x="-16" y="-21" width="32" height="42" rx="3" fill="#334155" stroke="#0F172A" stroke-width="1.3"/>
       <rect x="-11" y="-16" width="22" height="6" rx="1.5" fill="#1E293B" stroke="#64748B" stroke-width="0.8"/>
@@ -83,98 +67,98 @@
             fill="#F3E8FF" stroke="#6D28D9" stroke-width="1.6"/>
       <text x="0" y="3" text-anchor="middle" font-size="9" font-weight="700" fill="#5B21B6">CLOUD</text>
     </g>
-
-    <!-- Small Emerald Padlock Icon for IPsec -->
-    <g id="icon-lock">
-      <rect x="-6" y="-2" width="12" height="9" rx="2" fill="#059669"/>
-      <path d="M-3.5,-2 L-3.5,-5 A3.5,3.5 0 0,1 3.5,-5 L3.5,-2" fill="none" stroke="#059669" stroke-width="1.8"/>
-      <circle cx="0" cy="2.5" r="1.2" fill="#FFFFFF"/>
-    </g>
   </defs>
-  <rect x="1" y="1" width="1258" height="633" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-  <path d="M1,15 A14,14 0 0,1 15,1 L1245,1 A14,14 0 0,1 1259,15 L1259,62 L1,62 Z" fill="#F8FAFC"/>
-  <line x1="1" y1="62" x2="1259" y2="62" stroke="#E2E8F0" stroke-width="1.2"/>
-  <text x="26" y="30" font-size="17" font-weight="800" fill="#0F172A">Lab 03 · 改造后高可用新网拓扑（Post-Cutover：双核心 + 双出口 OSPF/BFD 架构）</text>
-  <text x="26" y="49" font-size="11.5" fill="#475569">eNSP Pro | 旁路预搭与可控切流演练 · 割接后 Python 自动 Diff 核验一致后下线老旧设备</text>
-  <rect x="36" y="86" width="312" height="412" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.4" stroke-dasharray="6 4"/>
+
+  <rect x="1" y="1" width="1178" height="633" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M1,15 A14,14 0 0,1 15,1 L1165,1 A14,14 0 0,1 1179,15 L1179,62 L1,62 Z" fill="#F8FAFC"/>
+  <line x1="1" y1="62" x2="1179" y2="62" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="26" y="30" font-size="17" font-weight="800" fill="#0F172A">Lab 03 · 改造后高可用新网拓扑（Post-Cutover：双核心 VRRP + OSPF 架构）</text>
+  <text x="26" y="49" font-size="11.5" fill="#475569">eNSP Pro | 旁路预搭与可控切流（可选 BFD） · ensp-cloud 常驻 ACC-SW1 自动 Diff 核验后下线老核心 · 10 口交换机规范</text>
+
+  <!-- Zones -->
+  <rect x="36" y="86" width="312" height="396" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.4" stroke-dasharray="6 4"/>
   <text x="48" y="104" font-size="11.5" font-weight="700" fill="#075985">Access &amp; Client Zone</text>
-  <rect x="364" y="86" width="252" height="396" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="6 4"/>
-  <text x="376" y="104" font-size="11.5" font-weight="700" fill="#1E40AF">Dual-Core HA (VRRP + MSTP + OSPF/BFD)</text>
-  <rect x="640" y="86" width="240" height="396" rx="10" fill="#F0F9FF" stroke="#0369A1" stroke-width="1.4" stroke-dasharray="6 4"/>
-  <text x="652" y="104" font-size="11.5" font-weight="700" fill="#075985">Dual-Exit (OSPF + BFD)</text>
-  <rect x="904" y="86" width="320" height="396" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.4" stroke-dasharray="6 4"/>
-  <text x="916" y="104" font-size="11.5" font-weight="700" fill="#334155">Peer DC Zone</text>
+  <rect x="364" y="86" width="276" height="396" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="376" y="104" font-size="11.5" font-weight="700" fill="#1E40AF">Dual-Core HA (Eth-Trunk + MSTP + VRRP + OSPF)</text>
+  <rect x="664" y="86" width="480" height="396" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="676" y="104" font-size="11.5" font-weight="700" fill="#334155">Exit &amp; Business Server Zone (OSPF ECMP)</text>
+
+  <!-- Links -->
   <polyline points="106,280 264,280" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="290,274 332,274 332,174 490,174" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="290,286 332,286 332,378 490,378" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="486.5,174 486.5,378" fill="none" stroke="#1D4ED8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="493.5,174 493.5,378" fill="none" stroke="#1D4ED8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="490" cy="276.0" rx="12" ry="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-  <polyline points="490,174 760,174" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="490,378 760,378" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="760,174 975,174 975,280" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="760,378 975,378 975,280" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="975,280 1145,280" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="490,378 490,514" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+  <polyline points="290,274 334,274 334,174 502,174" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="290,286 334,286 334,378 502,378" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="498.5,174 498.5,378" fill="none" stroke="#1D4ED8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="505.5,174 505.5,378" fill="none" stroke="#1D4ED8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="502" cy="276.0" rx="12" ry="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <polyline points="502,174 820,174 820,280" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="502,378 820,378 820,280" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="820,280 1050,280" fill="none" stroke="#334155" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="264,338 264,514" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+
+  <!-- Devices -->
   <use href="#icon-pc" x="106" y="280"/>
   <rect x="36.8" y="305.0" width="138.5" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
   <text x="106" y="317" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">PC-BIZ (pc-client)</text>
   <text x="106" y="332" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">10.20.10.10/24</text>
+
   <use href="#icon-l2-switch" x="264" y="280"/>
-  <rect x="191.6" y="305.0" width="144.8" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <rect x="184.0" y="305.0" width="160.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
   <text x="264" y="317" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">ACC-SW1 (ensp-lsw)</text>
-  <text x="264" y="332" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">双上行 Trunk</text>
-  <use href="#icon-l3-switch" x="490" y="174"/>
-  <rect x="407.5" y="199.0" width="165.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="490" y="211" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">NEW-CORE1 (ensp-lsw)</text>
-  <text x="490" y="226" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">VRRP Master .251 / VIP .254</text>
-  <use href="#icon-l3-switch" x="490" y="378"/>
-  <rect x="407.5" y="403.0" width="165.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="490" y="415" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">NEW-CORE2 (ensp-lsw)</text>
-  <text x="490" y="430" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">VRRP Backup .252 / VIP .254</text>
-  <use href="#icon-router" x="760" y="174"/>
-  <rect x="690.1" y="199.0" width="139.8" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="760" y="211" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">NEW-GW1 (ensp-ar)</text>
-  <text x="760" y="226" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">新出口 1 · OSPF + BFD</text>
-  <use href="#icon-router" x="760" y="378"/>
-  <rect x="690.1" y="403.0" width="139.8" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="760" y="415" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">NEW-GW2 (ensp-ar)</text>
-  <text x="760" y="430" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">新出口 2 · OSPF + BFD</text>
-  <use href="#icon-router" x="975" y="280"/>
-  <rect x="904.2" y="305.0" width="141.5" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="975" y="317" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">PEER-DC (ensp-ar)</text>
-  <text x="975" y="332" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">对端业务网关</text>
-  <use href="#icon-server" x="1145" y="280"/>
-  <rect x="1071.5" y="305.0" width="147.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1145" y="317" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">SRV-DC (pc-server)</text>
-  <text x="1145" y="332" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">172.20.100.10/24</text>
-  <use href="#icon-cloud" x="490" y="514"/>
-  <rect x="402.6" y="539.0" width="174.8" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="490" y="551" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">ensp-cloud</text>
-  <text x="490" y="566" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">Mgmt VLAN 99 · 10.20.99.0/24</text>
-  <rect x="407.3" y="263.0" width="165.5" height="38.0" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
-  <text x="490.0" y="278.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">Eth-Trunk 1 (LACP)</text>
-  <text x="490.0" y="292.5" text-anchor="middle" font-size="10.2" font-weight="500" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">VLAN 800 · 10.20.255.8/30</text>
-  <rect x="579.4" y="144.0" width="101.2" height="24.0" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-  <text x="630.0" y="159.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">10.20.255.16/30</text>
-  <rect x="579.4" y="348.0" width="101.2" height="24.0" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-  <text x="630.0" y="363.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">10.20.255.20/30</text>
-  <rect x="830.3" y="144.0" width="83.5" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
-  <text x="872.0" y="159.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">OSPF + BFD</text>
-  <rect x="830.3" y="348.0" width="83.5" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
-  <text x="872.0" y="363.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">OSPF + BFD</text>
-  <rect x="602.8" y="502.0" width="264.4" height="24.0" rx="5" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
-  <text x="735.0" y="517.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#5B21B6">SSH · Post-Cutover 自动 Diff 核验 (Python)</text>
-  <rect x="24" y="581" width="1212" height="38" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="264" y="332" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">双上行 GE1/0/4-5 · 10 口</text>
+
+  <use href="#icon-l3-switch" x="502" y="174"/>
+  <rect x="415.0" y="199.0" width="174.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="502" y="211" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">NEW-CORE1 (ensp-lsw)</text>
+  <text x="502" y="226" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">Master .251 / VIP .254</text>
+
+  <use href="#icon-l3-switch" x="502" y="378"/>
+  <rect x="415.0" y="403.0" width="174.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="502" y="415" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">NEW-CORE2 (ensp-lsw)</text>
+  <text x="502" y="430" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">Backup .252 / VIP .254</text>
+
+  <use href="#icon-router" x="820" y="280"/>
+  <rect x="742.0" y="305.0" width="156.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="820" y="317" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">GW-EXIT (ensp-ar)</text>
+  <text x="820" y="332" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">OSPF ECMP (Pre 10)</text>
+
+  <use href="#icon-server" x="1050" y="280"/>
+  <rect x="976.5" y="305.0" width="147.0" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1050" y="317" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">SRV-DC (pc-server)</text>
+  <text x="1050" y="332" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">172.20.100.10/24</text>
+
+  <use href="#icon-cloud" x="264" y="514"/>
+  <rect x="176.6" y="539.0" width="174.8" height="33.0" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="264" y="551" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">ensp-cloud (GE1/0/2)</text>
+  <text x="264" y="566" text-anchor="middle" font-size="10.2" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#475569">Mgmt VLAN 99 · 10.20.99.0/24</text>
+
+  <!-- Link Labels -->
+  <rect x="419.0" y="263.0" width="166.0" height="38.0" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+  <text x="502.0" y="278.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">Eth-Trunk 1 (GE1/0/8-9)</text>
+  <text x="502.0" y="292.5" text-anchor="middle" font-size="10.2" font-weight="500" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">VLAN 800 · 10.20.255.8/30</text>
+
+  <rect x="640.0" y="144.0" width="144.0" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
+  <text x="712.0" y="159.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">OSPF · 10.20.255.16/30</text>
+
+  <rect x="640.0" y="348.0" width="144.0" height="24.0" rx="5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2"/>
+  <text x="712.0" y="363.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">OSPF · 10.20.255.20/30</text>
+
+  <rect x="875.0" y="246.0" width="115.0" height="24.0" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="932.5" y="261.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#1E293B">172.20.100.0/24</text>
+
+  <rect x="330.0" y="502.0" width="320.0" height="24.0" rx="5" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
+  <text x="490.0" y="517.5" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace" fill="#5B21B6">常驻不拔线 · SSH Post-Cutover 自动 Diff 核验</text>
+
+  <!-- Legend -->
+  <rect x="24" y="581" width="1132" height="38" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
   <text x="42" y="604" font-size="11" font-weight="700" fill="#334155">图例 Legend:</text>
   <line x1="128.0" y1="600" x2="156.0" y2="600" stroke="#334155" stroke-width="2.2"/>
-  <text x="163.0" y="604" font-size="11" fill="#334155">物理/三层/Trunk 链路</text>
-  <line x1="312.55999999999995" y1="597.5" x2="340.55999999999995" y2="597.5" stroke="#1D4ED8" stroke-width="1.8"/>
-  <line x1="312.55999999999995" y1="602.5" x2="340.55999999999995" y2="602.5" stroke="#1D4ED8" stroke-width="1.8"/>
-  <ellipse cx="326.55999999999995" cy="600" rx="4.5" ry="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
-  <text x="347.55999999999995" y="604" font-size="11" fill="#334155">Eth-Trunk (LACP) 聚合链路</text>
-  <line x1="536.9399999999999" y1="600" x2="564.9399999999999" y2="600" stroke="#0369A1" stroke-width="2.4"/>
-  <text x="571.9399999999999" y="604" font-size="11" fill="#334155">双出口 OSPF + BFD 链路</text>
-  <line x1="738.66" y1="600" x2="766.66" y2="600" stroke="#7C3AED" stroke-width="2.0" stroke-dasharray="4 3"/>
-  <text x="773.66" y="604" font-size="11" fill="#334155">ensp-cloud 自动化 Diff 核验通道</text>
+  <text x="163.0" y="604" font-size="11" fill="#334155">接入 Trunk / 业务链路</text>
+  <line x1="313.0" y1="597.5" x2="341.0" y2="597.5" stroke="#1D4ED8" stroke-width="1.8"/>
+  <line x1="313.0" y1="602.5" x2="341.0" y2="602.5" stroke="#1D4ED8" stroke-width="1.8"/>
+  <ellipse cx="327.0" cy="600" rx="4.5" ry="7" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text x="348.0" y="604" font-size="11" fill="#334155">Eth-Trunk (LACP) 聚合链路</text>
+  <line x1="537.0" y1="600" x2="565.0" y2="600" stroke="#0369A1" stroke-width="2.4"/>
+  <text x="572.0" y="604" font-size="11" fill="#334155">双核上行 OSPF ECMP 链路 (可选 BFD)</text>
+  <line x1="792.0" y1="600" x2="820.0" y2="600" stroke="#7C3AED" stroke-width="2.0" stroke-dasharray="4 3"/>
+  <text x="827.0" y="604" font-size="11" fill="#334155">ensp-cloud 自动化 Diff 核验通道</text>
 </svg>

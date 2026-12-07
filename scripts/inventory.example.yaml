@@ -19,12 +19,15 @@ devices:
   - name: ACC-SW1
     host: 192.168.194.201
     role: access
-  - name: NEW-CORE1
+  - name: OLD-CORE
     host: 192.168.194.202
-    role: core
-  - name: NEW-CORE2
+    role: legacy-core
+  - name: NEW-CORE1
     host: 192.168.194.203
-    role: core
-  - name: PEER-DC
+    role: new-core
+  - name: NEW-CORE2
     host: 192.168.194.204
-    role: wan-peer
+    role: new-core
+  - name: GW-EXIT
+    host: 192.168.194.205
+    role: exit-gateway
