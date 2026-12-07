@@ -2,7 +2,7 @@
 
 > **变更单号**：`CHG-ENSP-LAB03-001`  
 > **变更窗口**：模拟凌晨业务低峰期（预留 30 分钟实施 + 15 分钟回退窗口）  
-> **变更目标**：单核心静态路由老网 → 双核心 VRRP + OSPF 高可用新网（出口 `GW-EXIT` 保持不变，可选 `BFD`）
+> **变更目标**：单核心静态路由老网 → 双核心 VRRP + OSPF 高可用新网（出口 `GW-EXIT` 保持不变，以 `LoopBack1` 模拟业务服，可选 `BFD`）
 
 ---
 
@@ -10,9 +10,9 @@
 
 | 序号 | 检查项 | 核验命令 / 工具 | 预期结果 | 执行人确认 |
 | :--- | :--- | :--- | :--- | :--- |
-| P-01 | 全网老设备配置备份与基线快照 | `python scripts/backup_and_baseline.py --phase pre-cutover` | `configs/` 与 `baselines/` 生成成功，无超时报错 | `[ ]` |
+| P-01 | 全网 5 台设备 SSH 连通与基线快照 | `python scripts/backup_and_baseline.py --phase pre-cutover` | 经 `ACC-SW1 GE1/0/2` (`ensp-cloud`) 与 `GE1/0/6` (`GW-EXIT` 带外口) 成功采集 5 台设备，无超时报错 | `[ ]` |
 | P-02 | 业务长 Ping 基线开启 | `PC-BIZ`: `ping 172.20.100.10 -t` | 连续 0 丢包，RTT 稳定 | `[ ]` |
-| P-03 | 旁路新双核与出口 OSPF 预检查 | `NEW-CORE1/2`, `GW-EXIT`: `display ospf peer brief` | 新建设备间邻居均为 `Full`（可选配 `display bfd session all` 为 `Up`） | `[ ]` |
+| P-03 | 旁路新双核与出口 OSPF 预检查 | `NEW-CORE1/2`, `GW-EXIT`: `display ospf peer brief` | 新建设备间邻居均为 `Full`；`GW-EXIT LoopBack1` 已配 `ospf network-type p2p` | `[ ]` |
 | P-04 | 确认未提前冲突且回程锁死老路径 | `NEW-CORE1/2`: `display ip interface brief`；`GW-EXIT`: `display ip routing-table 10.20.10.0` | 新核心 `Vlanif10` 处于 `down`；`GW-EXIT` 优选 `Static (Pre 5)` 指向 `10.20.255.1` | `[ ]` |
 | P-05 | 回退命令脚本准备就绪 | 文本编辑器预先备好回退命令块 | 确认触发红线后可直接复制执行 | `[ ]` |
 
@@ -25,7 +25,7 @@
 | **Step 1** | `ACC-SW1` | `undo shutdown GE1/0/4`、`GE1/0/5`，确认 `display stp brief` 收敛 | `[ : ]` | `[ : ]` | `[ ]` |
 | **Step 2** | `OLD-CORE` / `NEW-CORE1/2` | `OLD-CORE` `shutdown Vlanif10`；`NEW-CORE1/2` `undo shutdown Vlanif10` 启用 VRRP VIP `.254` | `[ : ]` | `[ : ]` | `[ ] 实测丢包: __` |
 | **Step 3** | `GW-EXIT` | `undo ip route-static 10.20.10.0 24 10.20.255.1 preference 5`，回程平滑切入 OSPF ECMP | `[ : ]` | `[ : ]` | `[ ] 实测丢包: __` |
-| **Step 4** | `PC-BIZ` | 观察连续 Ping 恢复情况，核验业务恢复与端到端时延 | `[ : ]` | `[ : ]` | `[ ] 中断总时长: __ 秒` |
+| **Step 4** | `PC-BIZ` | 观察连续 Ping `172.20.100.10` 恢复情况，核验端到端时延 | `[ : ]` | `[ : ]` | `[ ] 中断总时长: __ 秒` |
 
 ---
 
@@ -47,4 +47,4 @@
 - **模拟触发条件**：`[例如：模拟 Step 3 切流后策略误配导致业务断流]`
 - **回退开始时间**：`[ : ]` → **业务恢复时间**：`[ : ]`（回退总耗时：`[ X 分 X 秒 ]`）
 - **回退操作顺序**：`NEW-CORE1/2` `shutdown Vlanif10` → `OLD-CORE` `undo shutdown Vlanif10` → `GW-EXIT` 恢复 `preference 5` 静态路由 → `ACC-SW1` `shutdown GE1/0/4-5`
-- **回退验证结果**：`OLD-CORE` 重新接管 `10.20.10.254` 网关，`PC-BIZ` 到 `SRV-DC` 恢复 0 丢包。
+- **回退验证结果**：`OLD-CORE` 重新接管 `10.20.10.254` 网关，`PC-BIZ` 到 `172.20.100.10`（`GW-EXIT LoopBack1`）恢复 0 丢包。

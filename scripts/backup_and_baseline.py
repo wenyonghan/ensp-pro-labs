@@ -66,6 +66,7 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "GE1/0/3                     up    up          1%     1%          0          0\n"
             "GE1/0/4                     down  down        0%     0%          0          0\n"
             "GE1/0/5                     down  down        0%     0%          0          0\n"
+            "GE1/0/6                     up    up          0%     0%          0          0\n"
         )
         core_iface = (
             "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
@@ -79,7 +80,7 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "Routing Table : Public\n"
             "Destination/Mask    Proto   Pre  Cost      NextHop         Interface\n"
             "    10.20.10.0/24   Static  5    0         10.20.255.1     GE0/0/0\n"
-            "   172.20.100.0/24  Direct  0    0         172.20.100.254  GE0/0/3\n"
+            "   172.20.100.0/24  Direct  0    0         172.20.100.10   LoopBack1\n"
         )
         gw_iface = (
             "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
@@ -121,6 +122,7 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "GE1/0/3                     down  down        0%     0%          0          0\n"
             "GE1/0/4                     up    up          1%     1%          0          0\n"
             "GE1/0/5                     up    up          0%     0%          0          0\n"
+            "GE1/0/6                     up    up          0%     0%          0          0\n"
         )
         core_iface = (
             "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"
@@ -135,7 +137,7 @@ def build_dry_run_data(phase: str) -> dict[str, dict[str, Any]]:
             "Destination/Mask    Proto   Pre  Cost      NextHop         Interface\n"
             "    10.20.10.0/24   OSPF    10   2         10.20.255.17    GE0/0/1\n"
             "                    OSPF    10   2         10.20.255.21    GE0/0/2\n"
-            "   172.20.100.0/24  Direct  0    0         172.20.100.254  GE0/0/3\n"
+            "   172.20.100.0/24  Direct  0    0         172.20.100.10   LoopBack1\n"
         )
         gw_iface = (
             "Interface                   PHY   Protocol InUti OutUti   inErrors  outErrors\n"

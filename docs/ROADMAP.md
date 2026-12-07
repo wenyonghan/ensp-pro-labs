@@ -1,20 +1,20 @@
-# 项目里程碑与 18 GB 内存容量规划
+# 项目里程碑与 20 GB 虚拟机内存容量规划
 
-本文档定义本仓库三套企业网实验的硬件资源边界、推进阶段及工程交付完成标准（Definition of Done），确保所有拓扑可在单机 `18 GB RAM / 10 vCPU` eNSP Pro 环境下稳定运行并具备完整可复现性。
+本文档定义本仓库三套企业网实验的硬件资源边界、推进阶段及工程交付完成标准（Definition of Done），确保所有拓扑可在 **32 GB 宿主机 / ~20 GB eNSP Pro 虚拟机（实测上限 `19.59 GB`） / 10 vCPU** 环境下无需扩容即可稳定运行。
 
 ---
 
-## 1. 算力与机型预算表（18 GB RAM / 10 vCPU 边界控制）
+## 1. 算力与机型预算表（实测内存红线控制）
 
-在 `18 GB RAM` 实验宿主环境下，扣除操作系统与 eNSP Pro 平台底层开销后，实际可安全分配给虚拟网元的内存约为 **13~14 GB**。因此单套拓扑严格控制在 **6~8 台网络设备 + 轻量终端/服务器**，避免同时堆砌多台高内存网元（如多台 `ensp-usg` + 多台 `ensp-ce`/`ensp-ne`）。
+根据实机压测数据：单台 `ensp-ar` 启动及运行需占用约 **2~3 GB** 连续内存配额；当拓扑同时运行 6 台 `ensp-ar` + 1 台 `ensp-lsw` + 4 台 `pc-client` 时，WebUI Memory 会触及 **88%~90% 准入红线**并触发挂起保护（节点进度卡在 **49%**）。因此，在 `~20 GB` 虚拟机不扩容的前提下，所有主力拓扑严格遵守 **`ensp-ar ≤ 4 台`**、非必要服务端尽量用 `LoopBack` 模拟的原则。
 
-| 实验项目 | 网络设备总数 | 主机/云桥节点 | eNSP Pro 选型方案（稳态优先） | 可选替换机型说明 | 并发内存压力评估 |
+| 实验项目 | 网络设备总数 | 主机/云桥节点 | eNSP Pro 选型方案（稳态优先） | 实测/预估内存水位 | 并发内存压力评估 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lab 01：高可用园区网** | **6 台** | `pc-client` ×2<br/>`pc-server` ×3 | `ensp-lsw` ×4（接入/核心）<br/>`ensp-usg` ×1（边界防火墙）<br/>`ensp-ar` ×1（ISP 模拟） | 核心层在内存充裕环境下可按需替换 `ensp-ce`，稳态运行推荐保留 `ensp-lsw` | **中高（安全）**：仅含 1 台 `ensp-usg`，分批开机可稳跑 |
-| **Lab 02：多分支广域与 BGP** | **7 台** | `pc-client` ×2<br/>`pc-server` ×2 | `ensp-lsw` ×1（总部核心，≤10 口）<br/>`ensp-ar` ×6（双出口/双 ISP/双分支 EBGP） | 两台 `ISP` 节点可按需替换为 `ensp-ne` 验证运营商特性，内存紧张则保持 `ensp-ar` | **中等（稳健）**：无 `ensp-usg`，纯路由+交换负载低 |
-| **Lab 03：现网平滑割接** | **并发 5 台（退网后 4 台）** | `pc-client` ×1<br/>`pc-server` ×1<br/>`ensp-cloud` ×1 | `ensp-lsw` ×4（接入/老核心/新双核心，≤10 口）<br/>`ensp-ar` ×1（保持不变的出口 `GW-EXIT`） | `ensp-cloud` 固定插在 `ACC-SW1` VLAN 99 全程不拔线；割接后关闭 `OLD-CORE` 释放内存 | **低（极稳）**：稳态仅 4 台设备运行 |
+| **Lab 01：高可用园区网** | **6 台** | `pc-client` ×2<br/>`pc-server` ×3 | `ensp-lsw` ×4（接入/核心，≤10 口）<br/>`ensp-usg` ×1（边界防火墙）<br/>`ensp-ar` ×1（ISP 模拟） | ~65%~75%（已实机跑通） | **中高（安全）**：仅含 1 台 `ensp-usg` + 1 台 `ensp-ar`，分批开机稳跑 |
+| **Lab 02：多分支广域与 BGP** | **5 台** | `pc-client` ×2<br/>（`LoopBack1` 模拟 `HQ-SRV`/`BR1`） | `ensp-lsw` ×1（总部核心，≤10 口）<br/>`ensp-ar` ×4（`HQ-GW1/2` + `ISP-A/B`） | ~65%~70%（共 7 节点） | **中等（安全）**：严控 4 台 `ensp-ar`，留足 15%~20% 准入安全余量 |
+| **Lab 03：现网平滑割接** | **并发 5 台（退网后 4 台）** | `pc-client` ×1<br/>`ensp-cloud` ×1<br/>（`LoopBack1` 模拟业务服） | `ensp-lsw` ×4（接入/老核心/新双核心，≤10 口）<br/>`ensp-ar` ×1（保持不变的出口 `GW-EXIT`） | ~50%~55%（共 7 节点） | **低（极稳）**：仅 1 台 `ensp-ar`；`GW-EXIT` 独立二层管理口直连 `ACC-SW1` |
 
-> **选型与端口边界**：所有主力实验**避免在同一张拓扑内同时启动 ≥ 2 台 `ensp-usg` 或多台 `ensp-ce`/`ensp-ne`**；所有 `ensp-lsw` 交换机严格遵守 **10 口物理约束（`GE1/0/1 ~ GE1/0/10`）**。`ensp-ac`/`ensp-ap`/`ensp-ips` 等专项设备建议按需单独建立轻量独立拓扑进行验证。
+> **选型与端口边界**：所有主力实验**避免在同一张拓扑内同时启动 ≥ 5 台 `ensp-ar` 或 ≥ 2 台 `ensp-usg` / 多台 `ensp-ce`/`ensp-ne`**（如需强跑 6+ 台 `ensp-ar`，需将虚拟机内存调至 `22~24 GB` 且确保宿主机留足 ≥ `8 GB`）；所有 `ensp-lsw` 交换机严格遵守 **10 口物理约束（`GE1/0/1 ~ GE1/0/10`）**。
 
 ---
 
@@ -26,14 +26,14 @@
 - [x] 自底向上分 5 阶段完成实机调试并提取脱敏配置归档至 `lab01-campus-ha/configs/`（同步沉淀 [BUILD_NOTES.md](../lab01-campus-ha/BUILD_NOTES.md)）。
 - [x] 按 [Lab 01 验证清单](../lab01-campus-ha/verification/CHECKLIST.md) 完成 7 项基线巡检与 4 项 HA 倒换测试并回填实测丢包数/状态。
 
-### Milestone 2：Lab 02 广域网互联与 BGP 流量工程（HCIP 级）
-- [ ] 搭建总部双出口（`AS 65001`）+ 双 ISP（`AS 65100/65200`）+ 双分支（`AS 65002/65003`）全网 EBGP 实验拓扑（`configs/` 初始置空，待实操后从沙箱导出提取）。
-- [ ] 调试 **OSPF ↔ BGP 双点双向重分发防环与次优防护**（`Route-Policy + Tag + IP-Prefix` 与华为 BGP `preference 20 200 200`），核验无回灌、无次优路径。
+### Milestone 2：Lab 02 广域网互联与 BGP 流量工程（HCIP 级 · 20 GB 内存优化）
+- [ ] 搭建 4 AR + 1 LSW + 2 PC 轻量拓扑（`AS 65001` 双出口 + `AS 65100/65200` 双 ISP；`LoopBack1` 模拟 `HQ-SRV` 与分支 1，`BR2-PC` 实机接 `ISP-B`），`configs/` 初始置空。
+- [ ] 调试 **OSPF ↔ BGP 双点双向重分发防环与次优防护**（`LoopBack1` 配 `ospf network-type p2p`、`Route-Policy + Tag + IP-Prefix` 与华为 BGP `preference 20 200 200`），核验无回灌、无次优路径。
 - [ ] 调试 BGP Outbound（`Local_Preference`）、Inbound（`AS_Path` 追加）与 `IP-Prefix` 防 Transit AS 策略，实测 `ISP-A` 断链倒换（选做：`MED` 拓展）。
 - [ ] 将沙箱配置脱敏提取至 `lab02-multi-branch-wan-bgp/configs/`，验证记录归档至 `verification/`。
 
-### Milestone 3：Lab 03 现网割接与自动化基线比对（HCIP 级）
-- [ ] 搭建 5 台设备老网+旁路底座，在 `ACC-SW1` (`GE1/0/2`) 接入 `ensp-cloud` 并开启 `PC-BIZ` 长 Ping，使用 `scripts/backup_and_baseline.py` 采集 `pre-cutover` 基线（`configs/` 初始置空，待实操后提取）。
+### Milestone 3：Lab 03 现网割接与自动化基线比对（HCIP 级 · 20 GB 内存优化）
+- [ ] 搭建 4 LSW + 1 AR + 1 PC + Cloud 拓扑（`GW-EXIT` 用 `LoopBack1` 模拟业务服，用 `GE0/0/3` 连 `ACC-SW1 GE1/0/6` 接入 VLAN 99 独立带外管理），使用 `scripts/backup_and_baseline.py` 采集 `pre-cutover` 基线。
 - [ ] 按 [Lab 03 割接检查单](../lab03-live-network-cutover/docs/CUTOVER_CHECKLIST.md) 旁路预搭 `NEW-CORE1/2`，`GW-EXIT` 配置 `preference 5` 静态路由锁死老路径。
 - [ ] 执行可控割接切流（放通上行 → VRRP 接管 `.254` → 撤销 `preference 5` 静态切 OSPF，可选 BFD），记录中断时间，用 `scripts/diff_baseline.py` 生成 Diff 报告并下电 `OLD-CORE`。
 - [ ] 独立执行一次**回退演练**，验证 5 分钟内恢复至老网基线。

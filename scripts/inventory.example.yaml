@@ -1,4 +1,5 @@
 # 复制本文件为 scripts/inventory.yaml 后填入实际管理 IP 与环境变量名
+# 全部 5 台设备（含 GW-EXIT 经 GE0/0/3 <-> ACC-SW1 GE1/0/6）同处扁平二层 VLAN 99，直接与 ensp-cloud 互通
 # 注意：scripts/inventory.yaml 已被 .gitignore 忽略，切勿提交真实密码到 Git 仓库
 
 defaults:
