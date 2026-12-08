@@ -25,5 +25,9 @@ scripts/output/
 # Local private notes (never commit)
 .local/
 
-# Local eNSP Pro sandbox archives (keep locally, do not push raw zip with device hashes)
+# Local eNSP Pro sandbox archives (kept in each lab folder locally, not pushed to GitHub)
 *.zip
+
+# Local VM disk images & temporary export folder
+$out/
+*.qcow2

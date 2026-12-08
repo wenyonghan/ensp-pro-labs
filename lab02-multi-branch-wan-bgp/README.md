@@ -6,25 +6,46 @@
 
 ---
 
-## 1. 架构设计与业务目标
+## 1. 拓扑架构
 
-本实验模拟企业总部通过**双出口路由器**分别接入两家运营商（`ISP-A` 主线、`ISP-B` 备线），并与两个异地分支业务网段实现跨运营商 BGP 互联。针对宿主机 `~20 GB` eNSP Pro 虚拟机的实测内存边界（单台 `ensp-ar` 占用约 `2~3 GB`，全网 `ensp-ar` 控制在 **4 台以内** 可彻底避免 49% 启动卡死），采用 **“核心/分支轻量化模拟（LoopBack + 真实终端混用）”** 架构，**100% 保留全部 HCIP 考点**：
-
-1. **双 ISP 全 BGP 互联与双分支模拟**：`HQ-GW1`、`HQ-GW2`（`AS 65001`）与 `ISP-A`（`AS 65100`）、`ISP-B`（`AS 65200`）建立 BGP 互联；总部服务器网段由 `HQ-CORE LoopBack1`（`10.1.20.1/24`）模拟、分支 1 网段由 `ISP-A LoopBack1`（`10.2.10.1/24`）模拟，分支 2 保留真实主机 `BR2-PC`（`10.3.10.10/24`）用于端到端连续 Ping 与 `tracert` 验证。
-2. **OSPF ↔ BGP 双点双向重分发防环与次优路径防护**：总部内部运行 OSPF，双出口（`HQ-GW1`、`HQ-GW2`）执行 OSPF 与 BGP 双向路由引入，通过 `Route-Policy + Tag + IP-Prefix` 阻断路由回灌，并调整华为 BGP 默认优先级（`preference 20 200 200`）解决 `OSPF ASE (150) < BGP (255)` 引起的次优路径问题。
-3. **BGP 精细化选路与防 Transit AS**：出向流量（Outbound）通过 `Local_Preference 200` 引导主走 `ISP-A`；入向流量（Inbound）通过 `AS-Path` 追加引导 `ISP-B` 与 `BR2-PC` 回程优先经 `ISP-A` 进入总部；同时在双出口出向配置 `IP-Prefix` 仅发布总部内网前缀，防止总部成为运营商之间的过境自治系统（Transit AS）；`MED` 可作为同运营商双链场景选做扩展。
+![Lab 02 企业多分支广域互联与双 ISP 出口选路拓扑](./assets/wan-bgp-topology.svg)
 
 ---
 
-## 2. 拓扑与自治系统规划
+## 2. 核心工程设计决策（Why & Trade-offs）
 
-![Lab 02 企业多分支广域互联与双 ISP 出口选路拓扑](./topology/wan-bgp-topology.svg)
+1. **20 GB 内存上限下的 4 AR 轻量模拟架构**
+   - **算力权衡**：实测单台 `ensp-ar` 启动与运行需占用约 `2~3 GB` 内存配额；在 `~20 GB`（`19.59 GB`）虚拟机下运行 6 台 AR 会触发 88%~90% 准入保护导致节点卡在 49%。
+   - **轻量保留全考点**：采用“核心/分支 LoopBack 模拟 + 实机终端混用”架构——`HQ-CORE LoopBack1`（`10.1.20.1/24`）模拟总部服务器、`ISP-A LoopBack1`（`10.2.10.1/24`）模拟分支 1，分支 2 保留实机终端 `BR2-PC`（`10.3.10.10/24`），全网严控 `ensp-ar ≤ 4`，稳态内存仅约 `65%~70%`。
+   - **分批开机顺序**：先分两批启动 4 台 `ensp-ar`（`HQ-GW1/2` 变绿后再启 `ISP-A/B`）→ 再启 `HQ-CORE`（`ensp-lsw`）→ 最后启动 `HQ-PC` 与 `BR2-PC`。
+2. **OSPF ↔ BGP 双点双向重分发防环与次优路径防护**
+   - **LoopBack 掩码宣告**：`HQ-CORE LoopBack1` 须配置 `ospf network-type p2p`，确保 OSPF 对外通告精确的 `/24` 网段而非 `/32` 主机路由。
+   - **双向 Tag + IP-Prefix 防回灌**：`OSPF → BGP` 拒绝 `tag 65100` 路由并仅放行 `HQ-LAN` 前缀；`BGP → OSPF` 拒绝总部 `10.1.0.0/16` 回灌，仅放行分支前缀并打上 `tag 65100`（IBGP 路由默认不引入 OSPF）。
+   - **华为 VRP 次优路径防护**：华为默认优先级 `OSPF ASE (150) < BGP (255)`，若不调整会导致 `HQ-GW2` 放弃直连 EBGP 而绕行横联链路。通过调整 BGP 优先级为 `preference 20 200 200`，形成 **`OSPF Internal (10) < EBGP (20) < OSPF ASE (150) < IBGP (200)`**，彻底消除次优路径。
+3. **BGP 出/入向精细选路与防 Transit AS**
+   - **Outbound（`Local_Preference`）**：`HQ-GW1` 在 `ISP-A` 入方向设置 `LocPrf 200`（`HQ-GW2` 保持默认 `100`），引导总部访问两分支流量均主走 `ISP-A`，断链自动秒切 `ISP-B`。
+   - **Inbound（`AS-Path` 追加）**：`HQ-GW2` 向 `ISP-B` 发布总部网段时追加 `65001 65001`，使 `ISP-B` 回程经 `ISP-A`（长度 2）优于直连 `HQ-GW2`（长度 3），实现端到端往返主走 `ISP-A`。
+   - **防 Transit AS**：双出口对外仅用 `IP-Prefix` 放行总部自有网段，杜绝总部成为两大运营商之间的过境自治系统（可选扩展：按前缀差异化 LP 分流，或同 ISP 场景 `MED` 选路）。
 
 ---
 
-## 3. 设备、端口、IP 与 AS 详细规划表
+## 3. 计划验证场景与故障注入清单
 
-### 3.1 AS 与 LoopBack 规划
+> **状态**：`蓝图完成 / 待实操落地`。完成实机调试与故障验证后，将把实测结论与关键 `display` / `tracert` 节选沉淀至 `./VERIFICATION.md`。
+
+| 验证编号 | 验证场景 | 关键核验方法 | 预期工程表现 | 状态 |
+| :--- | :--- | :--- | :--- | :---: |
+| **TC-01** | BGP 选路属性生效 | `HQ-GW1/2` 查 `display bgp routing-table`；`ISP-B` 查 `10.1.10.0` | 分支路由均优选 `LocPrf 200` 指向 `ISP-A`；`ISP-B` 回程优选 `65100 65001` | `[ ]` |
+| **TC-02** | 防 Transit AS 与往返路径 | `ISP-B` 查 `10.2.10.0`；`HQ-PC` ↔ `BR2-PC` 双向 `tracert` | `ISP-B` 不存在经 `HQ-GW2` 的过境路由；往返均主走 `ISP-A` | `[ ]` |
+| **TC-03** | 双出口断链倒换 | `HQ-PC` 长 ping `10.3.10.10`，`shutdown HQ-GW1 GE0/0/2` | 业务自动切换至 `HQ-GW2 -> ISP-B`，记录收敛丢包数 | `[ ]` |
+| **TC-04** | 防环与次优路径对比 | 对比调整 `preference 20 200 200` 前后路由表；短时验证 Tag 过滤作用 | 消除 `150 vs 255` 次优绕行，无双向重分发路由回灌 | `[ ]` |
+
+---
+
+## 4. 详细工程规划表（LLD，按需展开）
+
+<details>
+<summary>展开查看：AS 号与 LoopBack 规划表</summary>
 
 | 设备名称 | 机型 | 所属 AS | LoopBack0 (Router-ID) | LoopBack1 (业务模拟) | 角色定位 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -34,22 +55,26 @@
 | `ISP-A` | `ensp-ar` | `AS 65100` | `200.1.254.1/32` | `10.2.10.1/24`（BGP `network` 模拟分支 1） | 主运营商节点 |
 | `ISP-B` | `ensp-ar` | `AS 65200` | `200.2.254.2/32` | — | 备运营商节点（直连分支 2 实机终端 `BR2-PC`） |
 
-### 3.2 物理端口互联矩阵（严格遵守 `ensp-lsw` 10 口规范 `GE1/0/1~10`）
+</details>
 
-> **平台约束**：eNSP Pro 中 `ensp-lsw` 仅有 **10 个业务口（`GE1/0/1 ~ GE1/0/10`）**。本拓扑中 `HQ-CORE` 仅占用 3 口、预留 7 口空闲。
+<details>
+<summary>展开查看：物理端口互联矩阵（严格遵守 ensp-lsw 10 口规范）</summary>
 
 | 本端设备 | 本端接口 | 对端设备 | 对端接口 | 链路类型与承载说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `HQ-CORE` | `GE1/0/1` | `HQ-PC` | `GE1/0/0` | Access VLAN `10`（总部办公网段 `10.1.10.0/24`） |
 | `HQ-CORE` | `GE1/0/9` | `HQ-GW1` | `GE0/0/0` | Access VLAN `801` ↔ 三层口（OSPF Area 0） |
 | `HQ-CORE` | `GE1/0/10` | `HQ-GW2` | `GE0/0/0` | Access VLAN `802` ↔ 三层口（OSPF Area 0） |
-| `HQ-GW1` | `GE0/0/1` | `HQ-GW2` | `GE0/0/1` | OSPF Area 0 + IBGP 横联 |
+| `HQ-GW1` | `GE0/0/1` | `HQ-GW2` | `GE0/0/1` | OSPF Area 0 + IBGP 横联（`next-hop-local`） |
 | `HQ-GW1` | `GE0/0/2` | `ISP-A` | `GE0/0/0` | EBGP（`AS 65001 <-> AS 65100`） |
 | `HQ-GW2` | `GE0/0/2` | `ISP-B` | `GE0/0/0` | EBGP（`AS 65001 <-> AS 65200`） |
 | `ISP-A` | `GE0/0/1` | `ISP-B` | `GE0/0/1` | 运营商间 EBGP（`AS 65100 <-> AS 65200`） |
 | `ISP-B` | `GE0/0/2` | `BR2-PC` | `GE1/0/0` | 分支 2 业务网关（`10.3.10.254/24` ↔ `.10/24`） |
 
-### 3.3 业务网段与互联链路规划
+</details>
+
+<details>
+<summary>展开查看：业务网段与互联链路规划表</summary>
 
 | 链路 / 网段名称 | 网段 | 本端 IP | 对端 IP | 承载协议与说明 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -64,58 +89,10 @@
 | 分支 1 网段（模拟） | `10.2.10.0/24` | `ISP-A` (`LoopBack1`): `.1` | — | `ISP-A` 通过 BGP `network 10.2.10.0 24` 宣告 |
 | 分支 2 网段（实机终端） | `10.3.10.0/24` | `ISP-B` (`GE0/0/2`): `.254` | `BR2-PC`: `.10` | `ISP-B` 通过 BGP `network 10.3.10.0 24` 宣告 |
 
----
-
-## 4. 核心工程设计细节
-
-### 4.1 OSPF / BGP 双点双向重分发防环与次优路径防护
-
-在 `HQ-GW1` 与 `HQ-GW2` 上执行 OSPF 与 BGP 双向路由引入时，由于 BGP 协议报文自身不携带 OSPF Tag，必须通过 **双向 Tag 隔离 + `IP-Prefix` 前缀过滤 + 优先级重排序** 杜绝路由回灌与次优选路：
-
-1. **LoopBack 掩码宣告注意点**：
-   - 在 `HQ-CORE` 的 `LoopBack1`（`10.1.20.1/24`）下必须配置 **`ospf network-type p2p`**，否则 OSPF 默认将其作为 `/32` 主机路由通告，无法精确匹配 `10.1.20.0/24` 前缀。
-2. **IBGP 邻居与下一跳可达**：
-   - `HQ-GW1` 与 `HQ-GW2` 使用 `LoopBack0` 建立 IBGP 邻居，并配置 `peer <对端LoopBack0> next-hop-local`，确保对端学到经自身转出的外部路由时下一跳可达。
-3. **双向引入防环策略**：
-   - **OSPF → BGP**（`route-policy OSPF2BGP`）：节点 10 `deny` 匹配 `tag 65100` 的外部路由（阻断另一台 GW 从 BGP 引入进 OSPF 的路由再次灌回 BGP）；节点 20 仅匹配 `ip-prefix HQ-LAN`（`10.1.10.0/24`、`10.1.20.0/24`）放行引入 BGP。
-   - **BGP → OSPF**（`route-policy BGP2OSPF`）：节点 10 `deny` 总部内网前缀 `10.1.0.0/16`（防止回灌）；节点 20 匹配远端分支前缀 `ip-prefix BR-LAN`（`10.2.10.0/24`、`10.3.10.0/24`），放行引入 OSPF 并执行 `apply tag 65100`（华为 VRP 中 `import-route bgp` 默认仅引入 EBGP 路由，不会误引 IBGP）。
-4. **华为 VRP 次优路径防护（重点考点）**：
-   - 华为设备默认路由优先级中 **OSPF ASE 为 `150`、EBGP 为 `255`（IBGP 同为 `255`）**。若不调整，当 `HQ-GW1` 从 `ISP-A` 学到 `10.2.10.0/24` 并引入 OSPF 后，`HQ-GW2` 会比较 `OSPF ASE(150) < EBGP(255)`，导致原本应走直连 EBGP 的流量绕行横联链路形成次优路径。
-   - **解决方案**：在 `HQ-GW1` 与 `HQ-GW2` 的 `bgp 65001` 视图下配置 `preference 20 200 200`，使路由优先级满足 **`OSPF Internal (10) < EBGP (20) < OSPF ASE (150) < IBGP (200)`**，彻底消除次优路径。
-
-### 4.2 BGP 出向/入向选路与防 Transit AS
-
-- **Outbound（出向选路 — `Local_Preference`）**：
-  - `HQ-GW1` 在与 `ISP-A` 的 **入方向（`import`）** 策略中，将学到的远端分支路由 `Local_Preference` 设为 `200`（默认 `100`）；
-  - `HQ-GW2` 保持 `100`。由于 `Local_Preference` 优先级高于 `AS_Path` 长度，总部访问 `10.2.10.0/24` 与 `10.3.10.0/24`（即使经 `ISP-A -> ISP-B` 多一跳 AS）的出向流量均统一优选 **`HQ-GW1 -> ISP-A`**；当 `ISP-A` 断链时自动秒切 `HQ-GW2 -> ISP-B`。
-- **Inbound（入向选路 — `AS-Path` 追加）**：
-  - `HQ-GW2` 在向 `ISP-B` 发布总部网段的 **出方向（`export`）** 策略中，配置 `apply as-path 65001 65001 additive` 追加 AS 路径长度；
-  - 结果：`ISP-B` 收到两条去往总部 `10.1.10.0/24` 的路径时，经 `ISP-A -> HQ-GW1` 的 `AS_Path`（`65100 65001`，长度 2）短于直连经 `HQ-GW2` 的路径（`65001 65001 65001`，长度 3），从而实现**即使分支 2 接在 `ISP-B`，回程依然主选 `ISP-A` 入口进入总部**。
-- **防 Transit AS（防止企业成为运营商过境中转）**：
-  - 在 `HQ-GW1 -> ISP-A` 与 `HQ-GW2 -> ISP-B` 的 **出方向（`export`）** 同时绑定 `ip-prefix HQ-LAN` 过滤列表，严格限制仅对外发布总部自有前缀（`10.1.10.0/24`、`10.1.20.0/24`），杜绝将从 `ISP-A` 学到的 `10.2.10.0/24` 转播给 `ISP-B`（反之亦然）。
-- **选做扩展（HCIP 进阶）**：
-  - **业务分流（Per-Prefix LP）**：仅对 `10.2.10.0/24` 在 `HQ-GW1` 设 `LocPrf 200`，对 `10.3.10.0/24` 在 `HQ-GW2` 设 `LocPrf 200`，实现“分支 1 走 ISP-A、分支 2 走 ISP-B”的负载均衡。
-  - **MED 选路实验**：若将两个出口改为接入同一运营商（如同接 `AS 65100`），可改用 `apply cost (MED)` 控制对端入向流量。
-
-### 4.3 轻量模拟设计与 20 GB 内存分批开机顺序
-
-- **为什么压缩到 4 台 `ensp-ar`**：实测单台 `ensp-ar` 在启动及运行阶段需要约 `2~3 GB` 内存配额；在 `19.59 GB`（~20 GB）上限的 eNSP Pro 虚拟机中，6 台 AR 叠加终端会触发 88%~90% 准入保护导致最后一台 AR 卡在 49%。将分支网关和总部服务器改为 `LoopBack1` 轻量模拟后，全拓扑降至 **4 台 AR + 1 台 LSW + 2 台 PC**，稳态内存仅约 **65%~70%**。
-- **推荐开机顺序**：
-  1. 先启动 4 台 `ensp-ar`（建议分两批：`HQ-GW1`、`HQ-GW2` 变绿后再启动 `ISP-A`、`ISP-B`）；
-  2. 再启动 `HQ-CORE`（`ensp-lsw`）；
-  3. 最后启动 `HQ-PC` 与 `BR2-PC`。
+</details>
 
 ---
 
-## 5. 实操验证与故障注入清单（待实机完成）
+## 5. 本地沙箱说明
 
-1. **BGP 邻居与选路验证**：
-   - 在 `HQ-GW1` / `HQ-GW2` 执行 `display bgp routing-table`，确认 `10.2.10.0/24` 与 `10.3.10.0/24` 首选路径均携带 `LocPrf 200` 并指向 `ISP-A`；
-   - 在 `ISP-B` 执行 `display bgp routing-table 10.1.10.0`，确认优选经 `ISP-A`（`AS_Path: 65100 65001`），备选经 `HQ-GW2` 携带 `65001 65001 65001`。
-2. **防 Transit AS 与端到端路径核验**：
-   - 在 `ISP-B` 执行 `display bgp routing-table 10.2.10.0`，确认仅收到直连 `ISP-A` 一条路径，**不出现下一跳指向 `HQ-GW2` 的过境路由**；
-   - 在 `HQ-PC` 执行 `tracert 10.3.10.10` 与在 `BR2-PC` 执行 `tracert 10.1.10.10`，验证往返路径均主走 `ISP-A` 链路；同时验证 `HQ-PC` 与 `10.1.20.1`、`10.2.10.1` 互通。
-3. **双出口断链倒换**：
-   - 在 `HQ-PC` 持续 `ping 10.3.10.10 -t`，将 `HQ-GW1` 上行口 `GE0/0/2` 执行 `shutdown`，记录 BGP 收敛时间与丢包数，核验流量自动切换至 `HQ-GW2 -> ISP-B`。
-4. **防环与次优路径验证**：
-   - 对比调整 `preference 20 200 200` 前后的 `display ip routing-table 10.2.10.0`（观察华为默认优先级 `150 vs 255` 现象）；刻意取消 `Tag 65100` 过滤观察路由回灌风险后恢复，并归档配置与输出至 `configs/` 与 `verification/`。
+> **归档约定**：本仓库不上传分散的 `.cfg` 配置文件。实操完成后导出的完整 eNSP Pro 沙箱压缩包（`*.zip`）将保留在本地 `lab02-multi-branch-wan-bgp/` 目录并由 `.gitignore` 忽略；在线仓库仅更新实际验证结果 `./VERIFICATION.md` 与实机画布截图。

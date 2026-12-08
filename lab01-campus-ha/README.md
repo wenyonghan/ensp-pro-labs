@@ -6,47 +6,72 @@
 
 ---
 
-## 1. 高层设计（HLD）与业务需求
+## 1. 拓扑架构与实机画布
 
-本实验模拟某中大型企业新建园区网，需满足以下工程级高可用与安全隔离要求：
-
-1. **业务分流与二层防环**：接入层双上行至双核心交换机，通过 **MSTP 多实例**消除二层环路并实现“研发部/内网服务器/管理网走 Core1、办公部走 Core2”的负载分担；接入端口开启边缘端口与全局 BPDU 保护。
-2. **网关冗余与防黑洞**：核心层通过 **VRRP** 提供网关冗余，且 **MSTP 根桥与 VRRP Master 严格同框**（避免次优路径）；配置上行接口 Track，确保核心上行断链时网关平滑倒换。
-3. **DHCP 高可用**：两台核心采用 **Split-Scope（地址段拆分）** 方式同时提供 DHCP 服务，避免单点故障导致新入网终端无法获取 IP，同时杜绝地址冲突。
-4. **毫秒级三层收敛**：核心间（`Eth-Trunk 1` + `Vlanif800`）及核心至边界防火墙运行 **OSPF Area 0 + 全局 BFD**，核心业务网段配置 `silent-interface` 防止无谓协议报文泛洪。
-5. **边界安全域隔离与发布**：边界 **USG 防火墙**划分 `Trust / DMZ / Untrust` 三个安全域，实现内网 Easy-IP 代理上网与 DMZ Web 服务器的公网 NAT Server 安全发布。
-
----
-
-## 2. 物理与逻辑拓扑图
-
-![Lab 01 大型企业高可用园区网拓扑](./topology/campus-ha-topology.svg)
+![Lab 01 大型企业高可用园区网拓扑](./assets/campus-ha-topology.svg)
 
 <details>
 <summary>展开对照 eNSP Pro 实机沙箱画布截图（campus-ha）</summary>
 
-![Lab 01 eNSP Pro 实机画布截图](./topology/campus-ha-screenshot.jpg)
+![Lab 01 eNSP Pro 实机画布截图](./assets/campus-ha-screenshot.jpg)
 
 </details>
 
 ---
 
-## 3. 详细设计规划表（LLD）
+## 2. 核心工程设计决策（Why & Trade-offs）
 
-### 3.1 设备清单与基础角色
+按「底层互联 → 核心聚合 → 二层防环 → 网关与地址冗余 → 边界安全与快速收敛」五阶段自底向上构建，核心架构取舍如下：
 
-| 设备名称 | eNSP Pro 镜像 | 逻辑角色 | LoopBack0 / Router-ID | 管理 IP (VLAN 99) | 实机脱敏配置 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `CORE-SW1` | `ensp-lsw` | 核心交换机 1（VLAN 10/99/100 主网关） | `10.10.254.1/32` | `10.10.99.252/24` | [CORE-SW1.cfg](./configs/CORE-SW1.cfg) |
-| `CORE-SW2` | `ensp-lsw` | 核心交换机 2（VLAN 20 主网关） | `10.10.254.2/32` | `10.10.99.253/24` | [CORE-SW2.cfg](./configs/CORE-SW2.cfg) |
-| `ACC-SW1` | `ensp-lsw` | 接入交换机 1（接研发/办公终端） | — | `10.10.99.11/24` | [ACC-SW1.cfg](./configs/ACC-SW1.cfg) |
-| `ACC-SW2` | `ensp-lsw` | 接入交换机 2（接内网服务器） | — | `10.10.99.12/24` | [ACC-SW2.cfg](./configs/ACC-SW2.cfg) |
-| `FW-EDGE` | `ensp-usg` | 园区边界防火墙（OSPF + BFD + NAT + 策略） | `10.10.254.3/24` | — | [FW-EDGE.cfg](./configs/FW-EDGE.cfg) |
-| `AR-ISP` | `ensp-ar` | 运营商互联网边界模拟路由器 | — | — | [AR-ISP.cfg](./configs/AR-ISP.cfg) |
+1. **核心横联与边界 Underlay 选型**
+   - **二层 Trunk 聚合 + `Vlanif800` 横联**：核心间 `Eth-Trunk 1`（`GE1/0/8-9`，静态 LACP）不改纯三层聚合口，而是保持二层 Trunk 放行业务/管理 VLAN 及专用三层互联 `VLAN 800`（不放行边界 `VLAN 801/802`），兼顾核心间 OSPF/BFD 互通与 VRRP 心跳/二层绕行透传。
+   - **核心 Access 对接防火墙三层口**：`FW-EDGE` 上下联保持三层路由口；核心侧以点对点 `VLAN 801 / 802` 的 Access 上行口（`GE1/0/10`）剥离 Tag 对接，与 `FW-EDGE` 构成三方各自拥有 2 个 `Full` 邻居的无单点三层核心三角。
+2. **二层防环与网关严格同框**
+   - **MSTP 根桥与 VRRP Master 严格同框**：`Instance 1`（`VLAN 10, 99, 100`）主根桥与 VRRP Master 均落在 `CORE-SW1`；`Instance 2`（`VLAN 20`）主根桥与 VRRP Master 均落在 `CORE-SW2`，实现双上行负载分担并彻底消除“二层走左核、三层绕右核”的跨核次优路径。
+   - **上行链路 Track 防黑洞与接入防护**：所有作为 Master 的 VRRP 组绑定上行口 `GE1/0/10` Track（`reduce 2`，优先级 `101 → 99`），上行断链立即主动退位；接入终端口统一启用边缘端口与全局 BPDU 保护。
+3. **分段冗余 DHCP（Split-Scope）**
+   - 两台核心同时为 `VLAN 10 / 20` 提供全 `/24` 地址池，通过互补排除区间实现零冲突高可用：`CORE-SW1` 分配 `.1 ~ .120`（排除 `.121 ~ .253`），`CORE-SW2` 分配 `.121 ~ .240`（排除 `.1 ~ .120` 与 `.241 ~ .253`）。即使在双核心不共享租约库、Backup 也会响应 DHCP Discover 的场景下，仍能杜绝冲突并保证单核宕机时新终端正常入网。
+4. **毫秒级三层收敛与防火墙安全解耦**
+   - **OSPF + BFD 与静默接口**：`CORE-SW1/2` 与 `FW-EDGE` 在 OSPF Area 0 开启全局 BFD，并对下行网关 `Vlanif10/20/99/100` 配置 `silent-interface` 阻断无谓协议泛洪。
+   - **USG 控制面放行与 NAT 解耦**：由于 USG 未内置 `bfd` 服务对象，自定义 UDP `3784` 对象与 `ospf` 一并加入 `local <-> trust` 放行策略；内网上网采用接口 `Easy-IP`（`.2`），DMZ Web 发布单独分配公网 VIP `.6` 做 `nat server`，实现出向 NAT 与入向发布地址解耦。
+5. **eNSP Pro 平台实机适配备忘**
+   - 严格以实机画布和 `display interface brief` 编号为准（`ensp-lsw` 固定 10 口 `GE1/0/1 ~ GE1/0/10`、`ensp-usg` 为 `GE0/0/0 ~ GE0/0/3`）；新版 `ensp-lsw`（VRPv8）所有配置（含 `stp region-configuration` 域激活）需先 `commit` 再 `save`，且聚合口成员不支持连续范围写法。
 
-### 3.2 物理端口互联矩阵（以实机沙箱为准）
+---
 
-> **说明**：以下接口编号与 `campus-ha` eNSP Pro 沙箱完全一致。
+## 3. 高可用倒换与安全隔离实测结论
+
+> 在 eNSP Pro 单机虚拟化仿真环境下，控制面协议切换（VRRP Track / OSPF / BFD / MSTP）均准确触发，终端长 Ping 丢包窗口包含虚拟化转发面刷表与宿主机调度延迟。
+
+| 测试场景 | 故障注入动作 | 实测结果与收敛表现 | 状态 |
+| :--- | :--- | :--- | :---: |
+| **TC-01 核心上行断链** | `CORE-SW1` `shutdown GE1/0/10` 后恢复 | `Vlanif10/99/100` 优先级 `101 → 99` 自动退位；断链丢包 **8 个**（`seq 16~23`），回切丢包 **12 个**（`seq 62~73`） | `[x]` |
+| **TC-02 核心整机宕机** | 强制关闭 `CORE-SW1` 电源 | `CORE-SW2` OSPF 邻居收敛为 `1`，全部 4 个 VRRP 组升为 `Master`；断电丢包 **10 个**（`seq 10~19`） | `[x]` |
+| **TC-03 接入单上行断链** | `ACC-SW1` `shutdown GE1/0/3` | 备用上行口 `GE1/0/4` 在 MSTID `0/1/2` 全部收敛为 `ROOT forwarding`，接入无环切换 | `[x]` |
+| **TC-04 DMZ 发布与隔离** | 外网验证 `nat server` 并直 ping `10.10.10.1` | `202.100.1.6:80 → 172.16.10.2:80` 生效；外网直 ping 内网返回 `Destination Net Unreachable` | `[x]` |
+
+👉 **[查看完整实机验证报告与 CLI 证据 → VERIFICATION.md](./VERIFICATION.md)**
+
+---
+
+## 4. 详细工程规划表（LLD，按需展开）
+
+<details>
+<summary>展开查看：设备清单与逻辑角色（6 台网络设备）</summary>
+
+| 设备名称 | eNSP Pro 镜像 | 逻辑角色 | LoopBack0 / Router-ID | 管理 IP (VLAN 99) |
+| :--- | :--- | :--- | :--- | :--- |
+| `CORE-SW1` | `ensp-lsw` | 核心交换机 1（VLAN 10/99/100 主网关） | `10.10.254.1/32` | `10.10.99.252/24` |
+| `CORE-SW2` | `ensp-lsw` | 核心交换机 2（VLAN 20 主网关） | `10.10.254.2/32` | `10.10.99.253/24` |
+| `ACC-SW1` | `ensp-lsw` | 接入交换机 1（接研发/办公终端） | — | `10.10.99.11/24` |
+| `ACC-SW2` | `ensp-lsw` | 接入交换机 2（接内网服务器） | — | `10.10.99.12/24` |
+| `FW-EDGE` | `ensp-usg` | 园区边界防火墙（OSPF + BFD + NAT + 策略） | `10.10.254.3/24` | — |
+| `AR-ISP` | `ensp-ar` | 运营商互联网边界模拟路由器 | — | — |
+
+</details>
+
+<details>
+<summary>展开查看：物理端口互联矩阵（以 eNSP Pro 实机沙箱为准）</summary>
 
 | 本端设备 | 本端接口 | 对端设备 | 对端接口 | 链路类型与承载范围 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -64,7 +89,12 @@
 | `FW-EDGE` | `GE0/0/0` | `AR-ISP` | `GE0/0/0` | USG `Untrust` 域 ↔ 公网互联 |
 | `AR-ISP` | `GE0/0/1` | `SRV-EXT` | `GE1/0/0` | 外网测试服务器网段 |
 
-### 3.3 VLAN、IP 与网关冗余规划表
+</details>
+
+<details>
+<summary>展开查看：VLAN、IP、VRRP、MSTP、DHCP 与防火墙策略规划明细</summary>
+
+#### 1. VLAN、IP 与网关冗余规划表
 
 | VLAN / 区域 | 用途描述 | 网段 | 核心1 / 本端 IP | 核心2 / 对端 IP | VRRP VRID / VIP | MSTP 实例与根桥 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -79,32 +109,25 @@
 | `Untrust` | 外网互联及 VIP | `202.100.1.0/29` | `FW-EDGE GE0/0/0`: `.2` | `AR-ISP GE0/0/0`: `.1` | NAT Server VIP: `.6` | — |
 | `External` | 外网测试服务器 | `114.114.114.0/24` | `AR-ISP GE0/0/1`: `.254` | `SRV-EXT`: `.10` (GW `.254`) | — | — |
 
-### 3.4 DHCP 分段冗余规划（Split-Scope）
+#### 2. DHCP Split-Scope 规划
 
-- **VLAN 10（研发部）**：网关 `10.10.10.254`
-  - `CORE-SW1` 负责分配 `10.10.10.1 ~ 10.10.10.120`（`excluded-ip-address 10.10.10.121 10.10.10.253`）
-  - `CORE-SW2` 负责分配 `10.10.10.121 ~ 10.10.10.240`（`excluded-ip-address 10.10.10.1 10.10.10.120` 与 `.241~.253`）
-- **VLAN 20（办公部）**：网关 `10.10.20.254`
-  - `CORE-SW1` 负责分配 `10.10.20.1 ~ 10.10.20.120`（保留逻辑同上）
-  - `CORE-SW2` 负责分配 `10.10.20.121 ~ 10.10.20.240`（保留逻辑同上）
-- **服务器区（`SRV-INT` / `SRV-DMZ` / `SRV-EXT`）**：采用静态 IP，保证服务地址固定。
+- **VLAN 10（研发部）**：网关 `10.10.10.254`，`CORE-SW1` 分配 `.1 ~ .120`，`CORE-SW2` 分配 `.121 ~ .240`。
+- **VLAN 20（办公部）**：网关 `10.10.20.254`，`CORE-SW1` 分配 `.1 ~ .120`，`CORE-SW2` 分配 `.121 ~ .240`。
+- **服务器区（`SRV-INT` / `SRV-DMZ` / `SRV-EXT`）**：采用静态 IP。
 
-### 3.5 OSPF、BFD 与防火墙策略规划
+#### 3. OSPF、BFD 与防火墙策略规划
 
-- **OSPF 进程 `1`（Area 0）**：
-  - 参与设备：`CORE-SW1`、`CORE-SW2`、`FW-EDGE`
-  - 开启全局 `bfd` 并在 `ospf 1` 中配置 `bfd all-interfaces enable`
-  - 核心交换机对 `Vlanif10`、`Vlanif20`、`Vlanif99`、`Vlanif100` 配置 `silent-interface`
-  - `FW-EDGE` 宣告 `LoopBack0` 与互联接口网段，并下发默认路由 `default-route-advertise`（配合自身去往 `202.100.1.1` 的静态默认路由）
+- **OSPF 进程 `1`（Area 0）**：`CORE-SW1/2`、`FW-EDGE` 开启全局 `bfd` 与 `bfd all-interfaces enable`；核心对下行 `Vlanif10/20/99/100` 开启 `silent-interface`；`FW-EDGE` 配默认路由指向 `202.100.1.1` 并通过 `default-route-advertise` 下发内网。
 - **USG 安全策略与 NAT（`FW-EDGE`）**：
-  1. `permit_ospf`：允许 `local <-> trust` 的 `ospf` 与自定义 `bfd` 对象（`udp destination-port 3784`）
-  2. `trust2untrust`：允许 `trust -> untrust` 访问外网，配合 `nat-policy` `easyip` 做源地址转换
-  3. `trust2dmz`：允许 `trust -> dmz` 互访
-  4. `untrust2dmz`：允许 `untrust` 访问 `172.16.10.0/24` 的 `http` 服务，配合 `nat server dmz_web` 将 `202.100.1.6:80` 映射至 `172.16.10.2:80`
+  1. `permit_ospf`：`local <-> trust` 放行 `ospf` 与自定义 `bfd`（UDP 目的端口 `3784`）
+  2. `trust2untrust`：`trust -> untrust` 放行，配合 `nat-policy` `easyip`
+  3. `trust2dmz`：`trust -> dmz` 放行
+  4. `untrust2dmz`：`untrust -> 172.16.10.0/24` 放行 `http`，配合 `nat server dmz_web`（`202.100.1.6:80 → 172.16.10.2:80`）
+
+</details>
 
 ---
 
-## 4. 搭建思路与实机验证入口
+## 5. 归档与本地沙箱说明
 
-- **实机搭建思路**：按「底层互联 → 核心聚合 → 二层 MSTP → 网关/DHCP/OSPF → 边界安全/NAT/BFD」五阶段自底向上构建，详见 [Lab 01 实机搭建思路与关键设计笔记](./BUILD_NOTES.md)。
-- **实机验证记录**：全部 7 项基线巡检与 4 项高可用倒换测试均已完成并留存完整 CLI 输出，详见 [Lab 01 验证清单与实测记录](./verification/CHECKLIST.md)。
+> **配置归档约定**：为避免仓库内堆积分散 `.cfg` 文件及繁琐脱敏流程，本实验导出的完整 eNSP Pro 沙箱压缩包 `campus-ha.zip`（内含全部设备原始配置与拓扑定义）直接保存在本地 `lab01-campus-ha/` 目录并由 `.gitignore` 忽略不推送至 GitHub；在线仓库专注呈现架构拓扑、核心设计取舍与实机验证证据。

@@ -46,4 +46,4 @@ pip install -r scripts/requirements.txt
    python scripts/backup_and_baseline.py --inventory scripts/inventory.yaml --phase pre-cutover
    ```
 
-> **安全提醒**：`scripts/inventory.yaml` 与 `scripts/output/` 均已在 `.gitignore` 中忽略；如需将某次最终 Diff 报告归档用于实验验证展示，请复制到 `lab03-live-network-cutover/verification/` 并确认其中不包含敏感凭据。
+> **安全提醒**：`scripts/inventory.yaml` 与 `scripts/output/` 均已在 `.gitignore` 中忽略；如需将某次最终 Diff 报告归档用于实验验证展示，可保存至 `lab03-live-network-cutover/` 并将其关键结论汇总进 `VERIFICATION.md`（确认其中不包含敏感凭据）。
