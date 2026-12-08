@@ -20,7 +20,7 @@
 | 编号 | 项目名称与文档入口 | 拓扑规模与机型 | 核心技术栈 | 交付物清单 | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Lab 01** | [大型企业高可用园区网设计与部署](./lab01-campus-ha/README.md) | 6 台网络设备 + 5 台主机<br/>(`ensp-lsw`, `ensp-usg`, `ensp-ar`, `pc-client`, `pc-server`) | `Eth-Trunk` · `MSTP` · `VRRP` · `DHCP冗余` · `OSPF` · `BFD` · `USG安全策略/NAT` | 精简速览文档（含设计取舍 + 折叠 LLD）、矢量拓扑图与实机画布截图、[实机验证报告](./lab01-campus-ha/VERIFICATION.md) | `已完成 / 已实机验证` |
-| **Lab 02** | [企业多分支广域互联与双 ISP 出口选路](./lab02-multi-branch-wan-bgp/README.md) | 5 台网络设备 + 2 台主机<br/>(`ensp-lsw` ×1, `ensp-ar` ×4, `pc-client` ×2) | `双 ISP 全 BGP 互联` · `OSPF/BGP 双点双向防环` · `BGP 选路(LP/AS-Path)` · `IP-Prefix 防 Transit AS` | 架构蓝图（LoopBack 模拟 `HQ-SRV`/`BR1` + 设计决策 + 折叠 LLD）、矢量拓扑图 | `蓝图完成 / 待实操落地` |
+| **Lab 02** | [企业多分支广域互联与双 ISP 出口选路](./lab02-multi-branch-wan-bgp/README.md) | 5 台网络设备 + 2 台主机<br/>(`ensp-lsw` ×1, `ensp-ar` ×4, `pc-client` ×2) | `双 ISP 全 BGP 互联` · `OSPF/BGP 双点双向防环` · `BGP 选路(LP/AS-Path)` · `IP-Prefix 防 Transit AS` | 架构蓝图（LoopBack 模拟 `HQ-SRV`/`BR1` + 设计决策 + 折叠 LLD）、矢量拓扑图、[验证清单与实测模板](./lab02-multi-branch-wan-bgp/VERIFICATION.md) | `蓝图完成 / 待实操落地` |
 | **Lab 03** | [企业现网平滑割接与改造实战](./lab03-live-network-cutover/README.md) | 并发最多 5 台网络设备（退网后 4 台）+ 1 台主机 + `ensp-cloud`<br/>(`ensp-lsw` ×4, `ensp-ar` ×1) | `现网割接SOP` · `旁路预搭` · `MSTP/VRRP 网关接管` · `静态优先级切 OSPF` · `独立带外管理` · `可选 BFD` | 改造前后对比拓扑、五阶段割接 SOP、[割接检查单与验证报告](./lab03-live-network-cutover/VERIFICATION.md)、自动 Diff 流程 | `蓝图完成 / 待实操落地` |
 | **Toolkit** | [轻量级配置备份与基线 Diff 工具](./scripts/README.md) | Python 3 + `Netmiko` + `PyYAML` | `SSH自动化采集` · `difflib基线比对` · `Markdown报告生成` | 专为 Lab 03 割接前后状态比对打造，支持 `--dry-run` 离线演示与实机一键采集 | `脚本可用 / 已验证dry-run` |
 
@@ -81,6 +81,7 @@ ensp-pro-labs/
 │   └── campus-ha.zip                  # [仅本地保留，gitignored] eNSP Pro 完整沙箱包
 ├── lab02-multi-branch-wan-bgp/        # Lab 2：多分支广域互联与双 ISP 选路
 │   ├── README.md                      # 精简速览：架构蓝图、防环与选路设计决策、折叠 LLD
+│   ├── VERIFICATION.md                # 验证清单与实测记录模板（待实机回填）
 │   └── assets/                        # 矢量拓扑图 (SVG)
 ├── lab03-live-network-cutover/        # Lab 3：企业现网平滑割接与改造实战
 │   ├── README.md                      # 精简速览：割接前后对比、五阶段 SOP 与折叠 LLD

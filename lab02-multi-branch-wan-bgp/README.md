@@ -31,7 +31,7 @@
 
 ## 3. 计划验证场景与故障注入清单
 
-> **状态**：`蓝图完成 / 待实操落地`。完成实机调试与故障验证后，将把实测结论与关键 `display` / `tracert` 节选沉淀至 `./VERIFICATION.md`。
+> **状态**：`蓝图完成 / 待实操落地`。完成实机调试与故障验证后，将把实测结论与关键 `display` / `tracert` 节选沉淀至 [VERIFICATION.md](./VERIFICATION.md)。
 
 | 验证编号 | 验证场景 | 关键核验方法 | 预期工程表现 | 状态 |
 | :--- | :--- | :--- | :--- | :---: |
@@ -39,6 +39,8 @@
 | **TC-02** | 防 Transit AS 与往返路径 | `ISP-B` 查 `10.2.10.0`；`HQ-PC` ↔ `BR2-PC` 双向 `tracert` | `ISP-B` 不存在经 `HQ-GW2` 的过境路由；往返均主走 `ISP-A` | `[ ]` |
 | **TC-03** | 双出口断链倒换 | `HQ-PC` 长 ping `10.3.10.10`，`shutdown HQ-GW1 GE0/0/2` | 业务自动切换至 `HQ-GW2 -> ISP-B`，记录收敛丢包数 | `[ ]` |
 | **TC-04** | 防环与次优路径对比 | 对比调整 `preference 20 200 200` 前后路由表；短时验证 Tag 过滤作用 | 消除 `150 vs 255` 次优绕行，无双向重分发路由回灌 | `[ ]` |
+
+👉 **[查看完整验证清单与实测记录模板 → VERIFICATION.md](./VERIFICATION.md)**
 
 ---
 
@@ -95,4 +97,4 @@
 
 ## 5. 本地沙箱说明
 
-> **归档约定**：本仓库不上传分散的 `.cfg` 配置文件。实操完成后导出的完整 eNSP Pro 沙箱压缩包（`*.zip`）将保留在本地 `lab02-multi-branch-wan-bgp/` 目录并由 `.gitignore` 忽略；在线仓库仅更新实际验证结果 `./VERIFICATION.md` 与实机画布截图。
+> **归档约定**：本仓库不上传分散的 `.cfg` 配置文件。实操完成后导出的完整 eNSP Pro 沙箱压缩包（`*.zip`）将保留在本地 `lab02-multi-branch-wan-bgp/` 目录并由 `.gitignore` 忽略；在线仓库仅更新实际验证结果 [VERIFICATION.md](./VERIFICATION.md) 与实机画布截图。
